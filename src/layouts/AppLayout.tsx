@@ -54,27 +54,27 @@ export function AppLayout() {
   const pageTitle = PAGE_TITLES[location.pathname] || 'Scrum Master';
 
   return (
-    <div className="min-h-screen flex bg-slate-50 text-slate-900">
+    <div className="flex h-dvh overflow-hidden bg-slate-100 text-slate-900">
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
+          className="fixed inset-0 z-30 bg-slate-950/45 backdrop-blur-[2px] lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-60 bg-slate-900 text-slate-300 flex flex-col border-r border-slate-800 transition-transform duration-150 lg:translate-x-0 lg:static ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 max-w-[85vw] flex-col border-r border-slate-800/80 bg-slate-950 text-slate-300 shadow-2xl transition-transform duration-200 lg:sticky lg:top-0 lg:h-dvh lg:max-w-none lg:translate-x-0 lg:shadow-none ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="h-14 px-4 flex items-center justify-between border-b border-slate-800 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-md bg-blue-600 flex items-center justify-center text-white">
-              <Layers className="w-4 h-4" />
+        <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-white/10 px-5">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-500 text-white shadow-sm shadow-blue-950/40">
+              <Layers className="h-[18px] w-[18px]" />
             </div>
             <div className="leading-tight">
               <p className="text-sm font-semibold text-white">Scrum Master</p>
-              <p className="text-[10px] text-slate-400 uppercase tracking-wider">
+              <p className="mt-1 text-[10px] font-medium uppercase text-slate-500">
                 {role === 'admin' ? 'Admin Console' : 'Workspace'}
               </p>
             </div>
@@ -82,14 +82,17 @@ export function AppLayout() {
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden p-1 text-slate-400 hover:text-white"
+            className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
             aria-label="Close sidebar"
           >
-            <X className="w-4 h-4" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-0.5">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5">
+          <p className="mb-3 px-3 text-[10px] font-semibold uppercase text-slate-500">
+            Workspace
+          </p>
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -99,63 +102,69 @@ export function AppLayout() {
                 end={item.end}
                 onClick={() => setSidebarOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-2.5 px-3 py-2 rounded-md text-[13px] font-medium transition-colors ${
+                  `relative flex items-center gap-3 rounded-lg border px-3 py-2.5 text-[13px] font-medium transition-colors ${
                     isActive
-                      ? 'bg-blue-600 text-white'
-                      : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                      ? 'border-blue-400/20 bg-blue-500/15 text-white before:absolute before:bottom-2 before:left-0 before:top-2 before:w-0.5 before:rounded-full before:bg-blue-400'
+                      : 'border-transparent text-slate-400 hover:bg-white/[0.06] hover:text-slate-100'
                   }`
                 }
               >
-                <Icon className="w-4 h-4 shrink-0" />
+                <Icon className="h-[17px] w-[17px] shrink-0" />
                 <span className="truncate">{item.label}</span>
               </NavLink>
             );
           })}
         </nav>
 
-        <div className="p-3 border-t border-slate-800 shrink-0 space-y-2">
-          <div className="px-2.5 py-2 rounded-md bg-slate-800/70">
-            <p className="text-xs font-semibold text-white truncate">{displayName}</p>
-            <p className="text-[11px] text-slate-400 truncate">
+        <div className="shrink-0 space-y-3 border-t border-white/10 p-4">
+          <div className="flex min-w-0 items-center gap-3 rounded-lg border border-white/[0.06] bg-white/[0.04] px-3 py-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-semibold text-slate-200">
+              {displayName?.slice(0, 1).toUpperCase() || 'U'}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-semibold text-white">{displayName}</p>
+              <p className="mt-0.5 truncate text-[11px] text-slate-400">
               {role === 'admin'
                 ? adminProfile?.mail
                 : employeeProfile?.designation || employeeProfile?.department || 'Employee'}
-            </p>
+              </p>
+            </div>
           </div>
           <button
             type="button"
             onClick={signOut}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-[13px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium text-slate-400 transition-colors hover:bg-rose-400/10 hover:text-rose-200"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="h-4 w-4" />
             Logout
           </button>
         </div>
       </aside>
 
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-14 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
+      <div className="flex h-dvh min-w-0 flex-1 flex-col">
+        <header className="z-10 flex h-16 shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 shadow-sm shadow-slate-900/[0.02] backdrop-blur lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-1.5 rounded-md text-slate-600 hover:bg-slate-100"
+              className="rounded-lg border border-slate-200 p-2 text-slate-600 transition-colors hover:bg-slate-100 lg:hidden"
               aria-label="Open navigation"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="h-4 w-4" />
             </button>
-            <h1 className="text-sm lg:text-base font-semibold text-slate-900 truncate">
+            <h1 className="truncate text-sm font-semibold text-slate-900 lg:text-base">
               {pageTitle}
             </h1>
           </div>
 
-          <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+          <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             {role === 'admin' ? 'Administrator' : 'Employee'}
           </span>
         </header>
 
-        <main className="flex-1 p-4 lg:p-6 overflow-y-auto">
-          <div className="max-w-7xl mx-auto">
+        <main className="min-h-0 flex-1 overflow-y-auto px-4 py-5 lg:px-8 lg:py-7">
+          <div className="mx-auto max-w-[1440px]">
             <Outlet />
           </div>
         </main>
