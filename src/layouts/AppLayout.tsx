@@ -36,7 +36,6 @@ export function AppLayout() {
   const adminNav = [
     { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
     { to: '/admin/employees', label: 'Employees', icon: Users },
-    { to: '/my-tasks', label: 'My Tasks', icon: CheckSquare },
     { to: '/admin/tasks', label: 'All Tasks', icon: Kanban },
     { to: '/attendance', label: 'Attendance', icon: Clock },
     { to: '/admin/reports', label: 'Reports', icon: BarChart3 },

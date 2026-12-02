@@ -42,6 +42,7 @@ export function App() {
               <Route path="/admin/tasks" element={<AdminAllTasksPage />} />
               <Route path="/admin/reports" element={<AdminReportsPage />} />
               <Route path="/admin/settings" element={<AdminSettingsPage />} />
+              <Route path="/my-tasks" element={<Navigate to="/admin/tasks" replace />} />
             </Route>
           </Route>
 
@@ -49,6 +50,7 @@ export function App() {
           <Route element={<ProtectedRoute allowedRoles={['employee']} />}>
             <Route element={<AppLayout />}>
               <Route path="/dashboard" element={<EmployeeDashboardPage />} />
+              <Route path="/my-tasks" element={<MyTasksPage />} />
               <Route path="/profile" element={<EmployeeProfilePage />} />
             </Route>
           </Route>
@@ -56,7 +58,6 @@ export function App() {
           {/* Shared Routes (Admin + Employee) */}
           <Route element={<ProtectedRoute allowedRoles={['admin', 'employee']} />}>
             <Route element={<AppLayout />}>
-              <Route path="/my-tasks" element={<MyTasksPage />} />
               <Route path="/attendance" element={<AttendancePage />} />
             </Route>
           </Route>
