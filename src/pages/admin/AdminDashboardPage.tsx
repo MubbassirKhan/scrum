@@ -1,0 +1,321 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ListTodo,
+  Loader2,
+  UserCheck,
+  UserCog,
+  Users,
+  UserX,
+  X,
+} from 'lucide-react';
+import { employeesService } from '../../services/employees.service';
+import { tasksService } from '../../services/tasks.service';
+import { attendanceService } from '../../services/attendance.service';
+import type { CheckinRecord, EmployeeRecord, TaskRecord } from '../../types/models';
+import { MetricCard } from '../../components/ui/MetricCard';
+import { TaskPriorityBadge, TaskStatusBadge } from '../../components/ui/Badges';
+import { useRealtime } from '../../hooks/useRealtime';
+import {
+  calculateMinutesBetween,
+  formatCheckinDuration,
+  formatMinutesToDuration,
+  formatShortDate,
+  formatTime12h,
+  getTodayISODate,
+  isTaskOverdue,
+} from '../../utils/format';
+
+export function AdminDashboardPage() {
+  const [employees, setEmployees] = useState<EmployeeRecord[]>([]);
+  const [tasks, setTasks] = useState<TaskRecord[]>([]);
+  const [checkins, setCheckins] = useState<CheckinRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedEmp, setSelectedEmp] = useState<EmployeeRecord | null>(null);
+
+  const today = getTodayISODate();
+
+  const loadData = useCallback(async () => {
+    try {
+      const [empList, taskList, checkinList] = await Promise.all([
+        employeesService.listAll(),
+        tasksService.listAll(),
+        attendanceService.listAll(),
+      ]);
+      setEmployees(empList);
+      setTasks(taskList);
+      setCheckins(checkinList);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  useRealtime({ channel: 'adm-dash-emp', table: 'employees', onChange: loadData });
+  useRealtime({ channel: 'adm-dash-tasks', table: 'tasks', onChange: loadData });
+  useRealtime({ channel: 'adm-dash-chk', table: 'checkins', onChange: loadData });
+
+  const activeEmployees = employees.filter((e) => e.is_active);
+  const todayCheckins = checkins.filter((c) => c.date === today);
+  const checkedInIds = new Set(
+    checkins.filter((c) => c.outtime === null).map((c) => c.e_id)
+  );
+  const currentlyCheckedIn = activeEmployees.filter((e) => checkedInIds.has(e.id)).length;
+  const notCheckedIn = Math.max(0, activeEmployees.length - currentlyCheckedIn);
+
+  const inProgressTasks = tasks.filter((t) => t.status === 'In Progress').length;
+  const completedTasks = tasks.filter((t) => t.status === 'Completed').length;
+  const overdueTasks = tasks.filter((t) => isTaskOverdue(t.due_date, t.status)).length;
+
+  const selectedEmpTasks = selectedEmp
+    ? tasks.filter((t) => t.e_id === selectedEmp.id)
+    : [];
+  const selectedEmpCheckins = selectedEmp
+    ? checkins.filter((c) => c.e_id === selectedEmp.id).slice(0, 10)
+    : [];
+
+  if (loading) {
+    return (
+      <div className="p-8 text-center text-xs text-slate-500">
+        Loading organization dashboard...
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* 8 Organization Metrics */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <MetricCard
+          label="Total Employees"
+          value={employees.length}
+          icon={Users}
+          accent="slate"
+        />
+        <MetricCard
+          label="Active Employees"
+          value={activeEmployees.length}
+          icon={UserCog}
+          accent="blue"
+        />
+        <MetricCard
+          label="Currently Checked In"
+          value={currentlyCheckedIn}
+          icon={UserCheck}
+          accent="emerald"
+        />
+        <MetricCard
+          label="Not Checked In"
+          value={notCheckedIn}
+          icon={UserX}
+          accent="amber"
+        />
+        <MetricCard
+          label="Total Tasks"
+          value={tasks.length}
+          icon={ListTodo}
+          accent="slate"
+        />
+        <MetricCard
+          label="In Progress Tasks"
+          value={inProgressTasks}
+          icon={Loader2}
+          accent="indigo"
+        />
+        <MetricCard
+          label="Completed Tasks"
+          value={completedTasks}
+          icon={CheckCircle2}
+          accent="emerald"
+        />
+        <MetricCard
+          label="Overdue Tasks"
+          value={overdueTasks}
+          icon={AlertTriangle}
+          accent="rose"
+        />
+      </div>
+
+      {/* Employee Overview Table */}
+      <div className="bg-white border border-slate-200 rounded-lg shadow-xs overflow-hidden">
+        <div className="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-slate-900">Employee Overview</h2>
+          <span className="text-xs text-slate-500">
+            Click an employee to inspect profile &amp; tasks
+          </span>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase">
+              <tr>
+                <th className="py-2.5 px-4 font-semibold">Employee Name</th>
+                <th className="py-2.5 px-4 font-semibold">Designation</th>
+                <th className="py-2.5 px-4 font-semibold">Department</th>
+                <th className="py-2.5 px-4 font-semibold">Today&apos;s Attendance</th>
+                <th className="py-2.5 px-4 font-semibold">Check-in</th>
+                <th className="py-2.5 px-4 font-semibold">Check-out</th>
+                <th className="py-2.5 px-4 font-semibold">Working Hours</th>
+                <th className="py-2.5 px-4 font-semibold">Active Tasks</th>
+                <th className="py-2.5 px-4 font-semibold">Completed</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {employees.map((emp) => {
+                const empToday = todayCheckins.filter((c) => c.e_id === emp.id);
+                const latest = empToday[0] || null;
+                const isCheckedIn = checkedInIds.has(emp.id);
+                const totalMins = empToday.reduce(
+                  (sum, c) => sum + calculateMinutesBetween(c.intime, c.outtime),
+                  0
+                );
+                const empTasks = tasks.filter((t) => t.e_id === emp.id);
+                const activeTaskCount = empTasks.filter(
+                  (t) => t.status !== 'Completed'
+                ).length;
+                const completedTaskCount = empTasks.filter(
+                  (t) => t.status === 'Completed'
+                ).length;
+
+                return (
+                  <tr
+                    key={emp.id}
+                    onClick={() => setSelectedEmp(emp)}
+                    className="hover:bg-blue-50/40 cursor-pointer transition-colors"
+                  >
+                    <td className="py-3 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                      {emp.name}
+                    </td>
+                    <td className="py-3 px-4 text-slate-600 whitespace-nowrap">
+                      {emp.designation || '—'}
+                    </td>
+                    <td className="py-3 px-4 text-slate-600 whitespace-nowrap">
+                      {emp.department || '—'}
+                    </td>
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      {isCheckedIn ? (
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          Checked In
+                        </span>
+                      ) : latest ? (
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                          Checked Out
+                        </span>
+                      ) : (
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                          Not Checked In
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
+                      {latest ? formatTime12h(latest.intime) : '—'}
+                    </td>
+                    <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
+                      {latest?.outtime ? formatTime12h(latest.outtime) : '—'}
+                    </td>
+                    <td className="py-3 px-4 font-semibold text-slate-800 whitespace-nowrap tabular-nums">
+                      {formatMinutesToDuration(totalMins)}
+                    </td>
+                    <td className="py-3 px-4 font-semibold text-blue-700 tabular-nums">
+                      {activeTaskCount}
+                    </td>
+                    <td className="py-3 px-4 font-semibold text-emerald-700 tabular-nums">
+                      {completedTaskCount}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Employee Detail Drawer */}
+      {selectedEmp && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/40">
+          <div className="w-full max-w-xl bg-white h-full shadow-2xl border-l border-slate-200 flex flex-col">
+            <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-start justify-between">
+              <div>
+                <h3 className="text-base font-semibold text-slate-900">
+                  {selectedEmp.name}
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {selectedEmp.designation || 'Employee'} ·{' '}
+                  {selectedEmp.department || 'General'} · {selectedEmp.mail}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedEmp(null)}
+                className="p-1 text-slate-400 hover:text-slate-700"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+              <div>
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2.5">
+                  Tasks ({selectedEmpTasks.length})
+                </h4>
+                {selectedEmpTasks.length === 0 ? (
+                  <p className="text-xs text-slate-500">No tasks assigned.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {selectedEmpTasks.map((t) => (
+                      <div
+                        key={t.id}
+                        className="p-3 rounded-lg border border-slate-200 flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-slate-900 truncate">
+                            {t.task_name}
+                          </p>
+                          <p className="text-[11px] text-slate-500 mt-0.5">
+                            Due: {formatShortDate(t.due_date)}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <TaskPriorityBadge priority={t.priority} />
+                          <TaskStatusBadge status={t.status} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2.5">
+                  Recent Attendance
+                </h4>
+                {selectedEmpCheckins.length === 0 ? (
+                  <p className="text-xs text-slate-500">No attendance records.</p>
+                ) : (
+                  <div className="border border-slate-200 rounded-lg divide-y divide-slate-100 text-xs">
+                    {selectedEmpCheckins.map((c) => (
+                      <div key={c.id} className="p-3 flex items-center justify-between">
+                        <span className="font-medium text-slate-800">
+                          {formatShortDate(c.date)}
+                        </span>
+                        <span className="text-slate-600 tabular-nums">
+                          {formatTime12h(c.intime)} –{' '}
+                          {c.outtime ? formatTime12h(c.outtime) : 'Active'} (
+                          {formatCheckinDuration(c.intime, c.outtime, c.total_time)})
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

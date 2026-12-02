@@ -1,30 +1,29 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { ProtectedRoute } from './components/auth/ProtectedRoute';
-import { AppLayout } from './components/layout/AppLayout';
-import { LoginPage } from './pages/LoginPage';
-import { AdminDashboardPage } from './pages/AdminDashboardPage';
-import { EmployeeDashboardPage } from './pages/EmployeeDashboardPage';
-import { EmployeeManagementPage } from './pages/EmployeeManagementPage';
-import { TaskManagementPage } from './pages/TaskManagementPage';
-import { MyDailyTasksPage } from './pages/MyDailyTasksPage';
-import { DailyUpdatesPage } from './pages/DailyUpdatesPage';
-import { AttendanceManagementPage } from './pages/AttendanceManagementPage';
-import { EmployeeTaskHistoryPage } from './pages/EmployeeTaskHistoryPage';
-import { ReportsAnalyticsPage } from './pages/ReportsAnalyticsPage';
-import { ProfileSettingsPage } from './pages/ProfileSettingsPage';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { AppLayout } from './layouts/AppLayout';
+import { LoginPage } from './pages/auth/LoginPage';
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+import { AdminEmployeesPage } from './pages/admin/AdminEmployeesPage';
+import { AdminAllTasksPage } from './pages/admin/AdminAllTasksPage';
+import { AdminReportsPage } from './pages/admin/AdminReportsPage';
+import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
+import { EmployeeDashboardPage } from './pages/employee/EmployeeDashboardPage';
+import { EmployeeProfilePage } from './pages/employee/EmployeeProfilePage';
+import { MyTasksPage } from './pages/tasks/MyTasksPage';
+import { AttendancePage } from './pages/attendance/AttendancePage';
 
 function RootRedirect() {
-  const { session, profile, loading } = useAuth();
+  const { session, role, loading } = useAuth();
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-sm text-slate-500">
-        Loading...
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-xs text-slate-500">
+        Loading workspace...
       </div>
     );
   }
-  if (!session) return <Navigate to="/login" replace />;
-  return <Navigate to={profile?.role === 'admin' ? '/admin' : '/dashboard'} replace />;
+  if (!session || !role) return <Navigate to="/login" replace />;
+  return <Navigate to={role === 'admin' ? '/admin' : '/dashboard'} replace />;
 }
 
 export function App() {
@@ -35,25 +34,30 @@ export function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/" element={<RootRedirect />} />
 
-          {/* Admin-only routes */}
+          {/* Admin Routes */}
           <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
             <Route element={<AppLayout />}>
               <Route path="/admin" element={<AdminDashboardPage />} />
-              <Route path="/employees" element={<EmployeeManagementPage />} />
+              <Route path="/admin/employees" element={<AdminEmployeesPage />} />
+              <Route path="/admin/tasks" element={<AdminAllTasksPage />} />
+              <Route path="/admin/reports" element={<AdminReportsPage />} />
+              <Route path="/admin/settings" element={<AdminSettingsPage />} />
             </Route>
           </Route>
 
-          {/* Authenticated routes for both Admin & Employee */}
-          <Route element={<ProtectedRoute />}>
+          {/* Employee Routes */}
+          <Route element={<ProtectedRoute allowedRoles={['employee']} />}>
             <Route element={<AppLayout />}>
               <Route path="/dashboard" element={<EmployeeDashboardPage />} />
-              <Route path="/my-tasks" element={<MyDailyTasksPage />} />
-              <Route path="/tasks" element={<TaskManagementPage />} />
-              <Route path="/daily-updates" element={<DailyUpdatesPage />} />
-              <Route path="/attendance" element={<AttendanceManagementPage />} />
-              <Route path="/task-history" element={<EmployeeTaskHistoryPage />} />
-              <Route path="/reports" element={<ReportsAnalyticsPage />} />
-              <Route path="/settings" element={<ProfileSettingsPage />} />
+              <Route path="/profile" element={<EmployeeProfilePage />} />
+            </Route>
+          </Route>
+
+          {/* Shared Routes (Admin + Employee) */}
+          <Route element={<ProtectedRoute allowedRoles={['admin', 'employee']} />}>
+            <Route element={<AppLayout />}>
+              <Route path="/my-tasks" element={<MyTasksPage />} />
+              <Route path="/attendance" element={<AttendancePage />} />
             </Route>
           </Route>
 
