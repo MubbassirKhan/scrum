@@ -21,7 +21,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin/employees': 'Employee Management',
   '/admin/tasks': 'All Organization Tasks',
   '/admin/reports': 'Productivity & Attendance Reports',
-  '/admin/settings': 'Application & LAN Settings',
+  '/admin/settings': 'Application Settings',
   '/dashboard': 'Employee Dashboard',
   '/my-tasks': 'My Tasks',
   '/attendance': 'Attendance Management',

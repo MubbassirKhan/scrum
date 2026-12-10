@@ -7,8 +7,6 @@ import {
   History,
   LogIn,
   LogOut,
-  ShieldAlert,
-  Wifi,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -18,7 +16,6 @@ import type {
   CheckinAuditLog,
   CheckinRecord,
   EmployeeRecord,
-  LanStatusResponse,
 } from '../../types/models';
 import { MetricCard } from '../../components/ui/MetricCard';
 import { useRealtime } from '../../hooks/useRealtime';
@@ -39,7 +36,6 @@ export function AttendancePage() {
   const [records, setRecords] = useState<CheckinRecord[]>([]);
   const [employees, setEmployees] = useState<EmployeeRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<CheckinAuditLog[]>([]);
-  const [lanStatus, setLanStatus] = useState<LanStatusResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,14 +59,12 @@ export function AttendancePage() {
   const loadData = useCallback(async () => {
     if (!user?.id) return;
     try {
-      const [checkinList, lan, empList, logs] = await Promise.all([
+      const [checkinList, empList, logs] = await Promise.all([
         isAdmin ? attendanceService.listAll() : attendanceService.listByEmployee(user.id),
-        isAdmin ? Promise.resolve(null) : attendanceService.getLanStatus(),
         isAdmin ? employeesService.listAll() : Promise.resolve([]),
         isAdmin ? attendanceService.listAuditLogs() : Promise.resolve([]),
       ]);
       setRecords(checkinList);
-      setLanStatus(lan);
       setEmployees(empList);
       setAuditLogs(logs);
     } finally {
@@ -92,8 +86,6 @@ export function AttendancePage() {
   const activeSession = !isAdmin
     ? records.find((r) => r.e_id === user?.id && r.outtime === null) || null
     : null;
-
-  const isLanAuthorized = Boolean(lanStatus?.authorized);
 
   const handleCheckIn = async () => {
     if (!user?.id) return;
@@ -195,20 +187,6 @@ export function AttendancePage() {
                 <h2 className="text-sm font-semibold text-slate-900">
                   Today&apos;s Attendance ({formatShortDate(today)})
                 </h2>
-                <span
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${
-                    isLanAuthorized
-                      ? 'bg-blue-50 text-blue-700 border-blue-200'
-                      : 'bg-amber-50 text-amber-800 border-amber-200'
-                  }`}
-                >
-                  {isLanAuthorized ? (
-                    <Wifi className="w-3 h-3" />
-                  ) : (
-                    <ShieldAlert className="w-3 h-3" />
-                  )}
-                  {isLanAuthorized ? 'Office LAN Connected' : 'Unauthorized Network'}
-                </span>
               </div>
               <p className="text-xs text-slate-500">
                 {activeSession
@@ -223,7 +201,7 @@ export function AttendancePage() {
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
-                disabled={busy || !isLanAuthorized || Boolean(activeSession)}
+                disabled={busy || Boolean(activeSession)}
                 onClick={handleCheckIn}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold disabled:opacity-45 disabled:cursor-not-allowed"
               >
@@ -232,7 +210,7 @@ export function AttendancePage() {
               </button>
               <button
                 type="button"
-                disabled={busy || !isLanAuthorized || !activeSession}
+                disabled={busy || !activeSession}
                 onClick={handleCheckOut}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold disabled:opacity-45 disabled:cursor-not-allowed"
               >
@@ -241,16 +219,6 @@ export function AttendancePage() {
               </button>
             </div>
           </div>
-
-          {!isLanAuthorized && (
-            <div className="p-3 rounded-md bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
-              <span>
-                Attendance is only available through the authorized office network. Please
-                connect to the office LAN.
-              </span>
-            </div>
-          )}
         </div>
       )}
 

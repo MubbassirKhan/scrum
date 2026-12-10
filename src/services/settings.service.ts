@@ -14,14 +14,12 @@ export const settingsService = {
 
   async update(payload: {
     company_name: string;
-    authorized_cidrs: string[];
     workday_start_time: string;
   }): Promise<AppSettings> {
     const { data, error } = await supabase
       .from('app_settings')
       .update({
         company_name: payload.company_name.trim(),
-        authorized_cidrs: payload.authorized_cidrs,
         workday_start_time: payload.workday_start_time,
       })
       .eq('id', 1)

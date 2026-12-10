@@ -60,7 +60,6 @@ export interface TaskRecord {
 export interface AppSettings {
   id: number;
   company_name: string;
-  authorized_cidrs: string[];
   workday_start_time: string;
   updated_at: string;
 }
@@ -78,9 +77,3 @@ export interface CheckinAuditLog {
   admin?: Pick<AdminRecord, 'id' | 'name' | 'mail'> | null;
 }
 
-export interface LanStatusResponse {
-  authorized: boolean;
-  clientIp: string;
-  configuredCount: number;
-  message: string;
-}

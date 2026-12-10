@@ -1,14 +1,10 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { AlertCircle, CheckCircle2, Plus, Trash2, Wifi } from 'lucide-react';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { settingsService } from '../../services/settings.service';
-import { attendanceService } from '../../services/attendance.service';
 
 export function AdminSettingsPage() {
   const [companyName, setCompanyName] = useState('');
   const [workdayStart, setWorkdayStart] = useState('09:30');
-  const [cidrs, setCidrs] = useState<string[]>([]);
-  const [newCidr, setNewCidr] = useState('');
-  const [detectedIp, setDetectedIp] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -16,16 +12,9 @@ export function AdminSettingsPage() {
 
   const loadSettings = useCallback(async () => {
     try {
-      const [settings, lan] = await Promise.all([
-        settingsService.get(),
-        attendanceService.getLanStatus(),
-      ]);
+      const settings = await settingsService.get();
       setCompanyName(settings.company_name);
       setWorkdayStart(settings.workday_start_time?.slice(0, 5) || '09:30');
-      setCidrs(settings.authorized_cidrs || []);
-      if (lan.clientIp && lan.clientIp !== 'unavailable') {
-        setDetectedIp(lan.clientIp);
-      }
     } catch (error) {
       setErr(error instanceof Error ? error.message : 'Failed to load settings.');
     } finally {
@@ -37,17 +26,6 @@ export function AdminSettingsPage() {
     loadSettings();
   }, [loadSettings]);
 
-  const handleAddCidr = () => {
-    const val = newCidr.trim();
-    if (!val || cidrs.includes(val)) return;
-    setCidrs((prev) => [...prev, val]);
-    setNewCidr('');
-  };
-
-  const handleRemoveCidr = (target: string) => {
-    setCidrs((prev) => prev.filter((c) => c !== target));
-  };
-
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -57,10 +35,9 @@ export function AdminSettingsPage() {
     try {
       await settingsService.update({
         company_name: companyName,
-        authorized_cidrs: cidrs,
         workday_start_time: `${workdayStart}:00`,
       });
-      setMsg('Application and office LAN settings saved.');
+      setMsg('Application settings saved.');
     } catch (error) {
       setErr(error instanceof Error ? error.message : 'Failed to save settings.');
     } finally {
@@ -93,11 +70,10 @@ export function AdminSettingsPage() {
       >
         <div>
           <h2 className="text-sm font-semibold text-slate-900">
-            Organization &amp; Office LAN Configuration
+            Organization Configuration
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Only requests originating from these authorized CIDR IP ranges can perform
-            Check In or Check Out via the Edge Function.
+            Manage company details and workday settings.
           </p>
         </div>
 
@@ -126,68 +102,6 @@ export function AdminSettingsPage() {
               className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
             />
           </div>
-        </div>
-
-        <div className="pt-3 border-t border-slate-100 space-y-3">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <label className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
-              <Wifi className="w-4 h-4 text-blue-600" />
-              Authorized Office Network CIDRs
-            </label>
-            {detectedIp && (
-              <button
-                type="button"
-                onClick={() => setNewCidr(`${detectedIp}/32`)}
-                className="text-xs text-blue-600 hover:underline font-medium"
-              >
-                Use current IP ({detectedIp}/32)
-              </button>
-            )}
-          </div>
-
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={newCidr}
-              onChange={(e) => setNewCidr(e.target.value)}
-              placeholder="e.g., 203.0.113.10/32 or 198.51.100.0/24"
-              className="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-md font-mono"
-            />
-            <button
-              type="button"
-              onClick={handleAddCidr}
-              className="inline-flex items-center gap-1 px-3 py-2 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Add CIDR
-            </button>
-          </div>
-
-          {cidrs.length === 0 ? (
-            <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-3">
-              No authorized CIDRs configured yet. Employee Check-In / Check-Out will be
-              blocked until at least one office CIDR or IP is added.
-            </p>
-          ) : (
-            <div className="border border-slate-200 rounded-md divide-y divide-slate-100">
-              {cidrs.map((cidr) => (
-                <div
-                  key={cidr}
-                  className="px-3 py-2 flex items-center justify-between text-xs"
-                >
-                  <span className="font-mono text-slate-800">{cidr}</span>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveCidr(cidr)}
-                    className="p-1 text-slate-400 hover:text-red-600"
-                    title="Remove CIDR"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
 
         <button

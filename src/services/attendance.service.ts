@@ -1,9 +1,5 @@
 import { supabase } from '../utils/supabase';
-import type {
-  CheckinAuditLog,
-  CheckinRecord,
-  LanStatusResponse,
-} from '../types/models';
+import type { CheckinAuditLog, CheckinRecord } from '../types/models';
 
 const CHECKIN_SELECT =
   '*, employee:employees!checkins_e_id_fkey(id, name, mail, department, designation, employee_code)';
@@ -30,24 +26,6 @@ export const attendanceService = {
       .limit(300);
     if (error) throw new Error(error.message);
     return (data as unknown as CheckinRecord[]) || [];
-  },
-
-  async getLanStatus(): Promise<LanStatusResponse> {
-    const { data, error } = await supabase.functions.invoke('attendance-action', {
-      body: { action: 'status' },
-    });
-
-    if (error) {
-      return {
-        authorized: false,
-        clientIp: 'unavailable',
-        configuredCount: 0,
-        message:
-          'Attendance is only available through the authorized office network. Please connect to the office LAN.',
-      };
-    }
-
-    return data as LanStatusResponse;
   },
 
   async checkIn(employeeId: string): Promise<CheckinRecord> {

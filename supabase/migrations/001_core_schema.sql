@@ -110,19 +110,18 @@ create table if not exists public.tasks (
 );
 
 -- ----------------------------------------------------------------------------
--- 3. MINIMAL SUPPORT TABLES (CIDR Settings & Attendance Audit Log)
+-- 3. MINIMAL SUPPORT TABLES (Application Settings & Attendance Audit Log)
 -- ----------------------------------------------------------------------------
 
 create table if not exists public.app_settings (
   id integer primary key default 1 check (id = 1),
   company_name text not null default 'Scrum Master Enterprise',
-  authorized_cidrs text[] not null default '{}',
   workday_start_time time not null default '09:30:00',
   updated_at timestamptz not null default now()
 );
 
-insert into public.app_settings (id, company_name, authorized_cidrs)
-values (1, 'Scrum Master Enterprise', '{}')
+insert into public.app_settings (id, company_name)
+values (1, 'Scrum Master Enterprise')
 on conflict (id) do nothing;
 
 create table if not exists public.checkin_audit_logs (
@@ -290,7 +289,7 @@ create policy "Allow anon/auth read/write employees"
   with check (true);
 
 -- CHECKINS: Clients can only SELECT; INSERT/UPDATE for employees MUST go through
--- the Edge Function (service_role) after office LAN verification.
+-- the Edge Function (service_role). Network location is not verified.
 -- Admins can update checkins via correction RPC or direct admin policy.
 drop policy if exists "Allow read checkins" on public.checkins;
 create policy "Allow read checkins"

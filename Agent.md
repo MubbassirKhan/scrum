@@ -60,7 +60,7 @@ Do **not** invent alternative user, attendance, or task tables or duplicate empl
    - `created_at`, `updated_at`
 
 ### Support Tables (Strictly Scoped)
-- **`public.app_settings`** (`id = 1` single-row): Stores `company_name`, `workday_start_time`, and `authorized_cidrs text[]` for office LAN validation.
+- **`public.app_settings`** (`id = 1` single-row): Stores `company_name` and `workday_start_time`.
 - **`public.checkin_audit_logs`**: Stores immutable audit records (`checkin_id`, `edited_by`, `previous_intime`, `previous_outtime`, `new_intime`, `new_outtime`, `reason`, `created_at`) whenever an Admin corrects an attendance record.
 
 ### PostgreSQL / `pgcrypto` Gotcha
@@ -79,14 +79,12 @@ Do **not** invent alternative user, attendance, or task tables or duplicate empl
 
 ---
 
-## 4. LAN-Restricted Attendance Architecture
+## 4. Attendance Architecture
 
-- **Rule:** Task management works from any network. **Only** attendance Check-In and Check-Out are restricted to the Admin-configured office LAN (`app_settings.authorized_cidrs`).
-- **Enforcement:**
-  - `public.checkins` has **no** client-side `INSERT` RLS policy. Employees cannot insert/update `checkins` directly from the browser or REST API.
-  - All employee check-in/check-out actions call the Supabase Edge Function [`supabase/functions/attendance-action/index.ts`](supabase/functions/attendance-action/index.ts).
-  - The Edge Function reads the trusted gateway IP (`cf-connecting-ip`, `x-real-ip`, or first hop of `x-forwarded-for`), checks it against `app_settings.authorized_cidrs`, verifies the employee is active, and performs the `checkins` write using `SUPABASE_SERVICE_ROLE_KEY`.
-  - Never trust client-supplied IP addresses in JSON bodies or custom headers.
+- Employees can check in and check out from any network.
+- `public.checkins` has **no** client-side `INSERT` RLS policy. Employees cannot insert/update `checkins` directly from the browser or REST API.
+- All employee check-in/check-out actions call the Supabase Edge Function [`supabase/functions/attendance-action/index.ts`](supabase/functions/attendance-action/index.ts).
+- The Edge Function verifies the employee is active and performs the `checkins` write using `SUPABASE_SERVICE_ROLE_KEY`.
 
 ---
 

@@ -8,15 +8,12 @@ import {
   LogIn,
   LogOut,
   Plus,
-  ShieldAlert,
-  Wifi,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { attendanceService } from '../../services/attendance.service';
 import { tasksService } from '../../services/tasks.service';
 import type {
   CheckinRecord,
-  LanStatusResponse,
   TaskPriority,
   TaskRecord,
   TaskStatus,
@@ -38,7 +35,6 @@ export function EmployeeDashboardPage() {
   const { user, displayName } = useAuth();
   const [tasks, setTasks] = useState<TaskRecord[]>([]);
   const [checkins, setCheckins] = useState<CheckinRecord[]>([]);
-  const [lanStatus, setLanStatus] = useState<LanStatusResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [attBusy, setAttBusy] = useState(false);
   const [attError, setAttError] = useState<string | null>(null);
@@ -59,14 +55,12 @@ export function EmployeeDashboardPage() {
   const loadData = useCallback(async () => {
     if (!user?.id) return;
     try {
-      const [taskList, checkinList, lan] = await Promise.all([
+      const [taskList, checkinList] = await Promise.all([
         tasksService.listByEmployee(user.id),
         attendanceService.listByEmployee(user.id),
-        attendanceService.getLanStatus(),
       ]);
       setTasks(taskList);
       setCheckins(checkinList);
-      setLanStatus(lan);
     } finally {
       setLoading(false);
     }
@@ -169,8 +163,6 @@ export function EmployeeDashboardPage() {
   const blockedCount = tasks.filter((t) => t.status === 'Blocked').length;
   const completedCount = tasks.filter((t) => t.status === 'Completed').length;
 
-  const isLanAuthorized = Boolean(lanStatus?.authorized);
-
   if (loading) {
     return <div className="p-8 text-center text-xs text-slate-500">Loading dashboard...</div>;
   }
@@ -198,21 +190,6 @@ export function EmployeeDashboardPage() {
                   }`}
                 />
                 {activeSession ? 'Checked In' : 'Not Checked In'}
-              </span>
-
-              <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
-                  isLanAuthorized
-                    ? 'bg-blue-50 text-blue-700 border-blue-200'
-                    : 'bg-amber-50 text-amber-800 border-amber-200'
-                }`}
-              >
-                {isLanAuthorized ? (
-                  <Wifi className="w-3 h-3" />
-                ) : (
-                  <ShieldAlert className="w-3 h-3" />
-                )}
-                {isLanAuthorized ? 'Office LAN Authorized' : 'Outside Office LAN'}
               </span>
             </div>
 
@@ -250,7 +227,7 @@ export function EmployeeDashboardPage() {
           <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
-              disabled={attBusy || !isLanAuthorized || Boolean(activeSession)}
+              disabled={attBusy || Boolean(activeSession)}
               onClick={handleCheckIn}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold disabled:opacity-45 disabled:cursor-not-allowed"
             >
@@ -259,7 +236,7 @@ export function EmployeeDashboardPage() {
             </button>
             <button
               type="button"
-              disabled={attBusy || !isLanAuthorized || !activeSession}
+              disabled={attBusy || !activeSession}
               onClick={handleCheckOut}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold disabled:opacity-45 disabled:cursor-not-allowed"
             >
@@ -268,16 +245,6 @@ export function EmployeeDashboardPage() {
             </button>
           </div>
         </div>
-
-        {!isLanAuthorized && (
-          <div className="p-3 rounded-md bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
-            <span>
-              Attendance is only available through the authorized office network. Please
-              connect to the office LAN.
-            </span>
-          </div>
-        )}
 
         {attError && (
           <div className="p-3 rounded-md bg-red-50 border border-red-200 text-xs text-red-700">
