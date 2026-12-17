@@ -73,6 +73,7 @@ export function MyTasksPage() {
 
   return (
     <div className="space-y-5">
+      <div className="section-line"><h2>Personal task board</h2><span>{filtered.length} of {tasks.length} tasks</span></div>
       <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
         <div className="flex flex-wrap items-center gap-2.5 flex-1">
           <div className="relative flex-1 min-w-[200px] max-w-xs">

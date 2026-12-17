@@ -152,6 +152,7 @@ export function AdminEmployeesPage() {
 
   return (
     <div className="space-y-5">
+      <div className="section-line"><h2>Directory</h2><span>{filtered.length} of {employees.length} employees</span></div>
       {/* Toolbar */}
       <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div className="flex flex-wrap items-center gap-2.5 flex-1">

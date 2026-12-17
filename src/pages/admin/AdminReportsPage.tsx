@@ -5,8 +5,6 @@ import {
   CartesianGrid,
   Cell,
   Legend,
-  Pie,
-  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -20,7 +18,7 @@ import type { CheckinRecord, EmployeeRecord, TaskRecord } from '../../types/mode
 import { MetricCard } from '../../components/ui/MetricCard';
 import { calculateMinutesBetween, formatMinutesToDuration } from '../../utils/format';
 
-const STATUS_COLORS = ['#64748b', '#2563eb', '#dc2626', '#d97706', '#059669'];
+const STATUS_COLORS = ['#8296aa', '#288adb', '#d97567', '#fdbe46', '#164874'];
 
 export function AdminReportsPage() {
   const [employees, setEmployees] = useState<EmployeeRecord[]>([]);
@@ -104,23 +102,15 @@ export function AdminReportsPage() {
           </h2>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={statusData}
-                  dataKey="value"
-                  nameKey="name"
-                  cx="50%"
-                  cy="50%"
-                  outerRadius={90}
-                  label
-                >
-                  {statusData.map((entry, idx) => (
-                    <Cell key={entry.name} fill={STATUS_COLORS[idx % STATUS_COLORS.length]} />
-                  ))}
-                </Pie>
+              <BarChart layout="vertical" data={statusData} margin={{ left: 8, right: 20 }}>
+                <CartesianGrid horizontal={false} stroke="#dce8f3" />
+                <XAxis type="number" allowDecimals={false} />
+                <YAxis type="category" dataKey="name" width={85} tick={{ fontSize: 12 }} />
                 <Tooltip />
-                <Legend />
-              </PieChart>
+                <Bar dataKey="value" name="Tasks" maxBarSize={22}>
+                  {statusData.map((entry, idx) => <Cell key={entry.name} fill={STATUS_COLORS[idx]} />)}
+                </Bar>
+              </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
@@ -137,8 +127,8 @@ export function AdminReportsPage() {
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="completed" name="Completed" fill="#059669" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="active" name="Active" fill="#2563eb" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="completed" name="Completed" fill="#164874" />
+                <Bar dataKey="active" name="Active" fill="#fdbe46" />
               </BarChart>
             </ResponsiveContainer>
           </div>

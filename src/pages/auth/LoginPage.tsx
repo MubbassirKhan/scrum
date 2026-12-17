@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router-dom';
-import { AlertCircle, Layers, Lock } from 'lucide-react';
+import { AlertCircle, Lock } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { isSupabaseConfigured } from '../../utils/supabase';
 
@@ -34,22 +34,20 @@ export function LoginPage() {
   const displayError = error || authError;
 
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col justify-center px-4 py-10">
-      <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-        <div className="flex items-center justify-center gap-2.5 mb-6">
-          <div className="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-xs">
-            <Layers className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold text-slate-900 leading-tight">
+    <div className="login-stage">
+      <div className="login-shell">
+        <div className="login-brand">
+          <div className="brand-art"><img src="/ske-logo.png" alt="SKE" /></div>
+          <div className="brand-caption">
+            <h1>
               Scrum Master
             </h1>
-            <p className="text-xs text-slate-500">Enterprise Task &amp; Attendance</p>
+            <p>Enterprise Task &amp; Attendance</p>
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl shadow-xs p-6">
-          <h2 className="text-sm font-semibold text-slate-900">Sign in to workspace</h2>
+        <div className="login-form">
+          <h2 className="text-2xl font-semibold tracking-tight text-slate-900">Sign in to workspace</h2>
           <p className="text-xs text-slate-500 mt-0.5 mb-5">
             Enter your assigned Admin or Employee credentials.
           </p>
@@ -63,11 +61,11 @@ export function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="login-email" className="block text-xs font-medium text-slate-700 mb-1">
                 Email Address
               </label>
               <input
-                type="email"
+                id="login-email" autoComplete="username" type="email"
                 required
                 value={mail}
                 onChange={(e) => setMail(e.target.value)}
@@ -77,11 +75,11 @@ export function LoginPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="login-password" className="block text-xs font-medium text-slate-700 mb-1">
                 Password
               </label>
               <input
-                type="password"
+                id="login-password" autoComplete="current-password" type="password"
                 required
                 minLength={6}
                 value={password}

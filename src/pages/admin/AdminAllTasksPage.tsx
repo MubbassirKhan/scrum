@@ -77,6 +77,7 @@ export function AdminAllTasksPage() {
 
   return (
     <div className="space-y-5">
+      <div className="section-line"><h2>Task workspace</h2><span>{filtered.length} of {tasks.length} tasks</span></div>
       {/* Filters */}
       <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
         <div className="flex flex-wrap items-center gap-2 flex-1">

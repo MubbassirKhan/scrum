@@ -25,9 +25,9 @@ export function MetricCard({
   accent = 'blue',
 }: MetricCardProps) {
   return (
-    <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs flex items-start justify-between gap-3">
+    <div className="metric-card" data-accent={accent}>
       <div className="min-w-0">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">
+        <p className="text-xs font-medium text-slate-600">
           {label}
         </p>
         <p className="mt-1 text-2xl font-semibold text-slate-900 tabular-nums">

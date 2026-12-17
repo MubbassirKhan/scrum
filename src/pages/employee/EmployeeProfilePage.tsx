@@ -66,7 +66,7 @@ export function EmployeeProfilePage() {
   }
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="profile-layout">
       {err && (
         <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
@@ -80,6 +80,7 @@ export function EmployeeProfilePage() {
         </div>
       )}
 
+      <div className="identity-strip"><span>{employeeProfile.name.slice(0, 1)}</span><div><h2>{employeeProfile.name}</h2><p>{[employeeProfile.designation, employeeProfile.department].filter(Boolean).join(' · ') || employeeProfile.mail}</p></div></div>
       <form
         onSubmit={handleSave}
         className="bg-white border border-slate-200 rounded-lg p-6 shadow-xs space-y-4"

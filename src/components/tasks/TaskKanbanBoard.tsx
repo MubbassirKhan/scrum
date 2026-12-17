@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Calendar, Edit2, Trash2, AlertCircle, LoaderCircle } from 'lucide-react';
+import { Calendar, Edit2, Trash2, AlertCircle, LoaderCircle, Inbox, CirclePlay, ShieldAlert, ScanEye, CircleCheck } from 'lucide-react';
 import type { TaskRecord, TaskStatus } from '../../types/models';
 import { TaskPriorityBadge } from '../ui/Badges';
 import { formatShortDate, isTaskOverdue } from '../../utils/format';
@@ -19,6 +19,14 @@ interface TaskKanbanBoardProps {
   onDeleteTask: (taskId: string) => Promise<void>;
   showAssignee?: boolean;
 }
+
+const STATUS_ICONS = {
+  'To Do': Inbox,
+  'In Progress': CirclePlay,
+  Blocked: ShieldAlert,
+  'In Review': ScanEye,
+  Completed: CircleCheck,
+};
 
 export function TaskKanbanBoard({
   tasks,
@@ -88,6 +96,7 @@ export function TaskKanbanBoard({
       <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-3.5 items-start">
         {COLUMNS.map((colStatus) => {
           const colTasks = tasks.filter((t) => t.status === colStatus);
+          const StatusIcon = STATUS_ICONS[colStatus];
           return (
             <div
               key={colStatus}
@@ -96,15 +105,22 @@ export function TaskKanbanBoard({
                 e.preventDefault();
                 void handleDrop(colStatus);
               }}
-              className="bg-slate-100/90 border border-slate-200 rounded-lg p-2.5 min-h-[360px] flex flex-col gap-2"
+              data-status={colStatus}
+              className="board-lane flex flex-col gap-2"
             >
               <div className="flex items-center justify-between px-1.5 py-1">
-                <span className="text-xs font-semibold text-slate-800">{colStatus}</span>
+                <span className="lane-title text-xs font-semibold text-slate-800">{colStatus}</span>
                 <span className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 tabular-nums">
                   {colTasks.length}
                 </span>
               </div>
 
+              {colTasks.length === 0 && (
+                <div className="empty-lane">
+                  <StatusIcon size={22} aria-hidden="true" />
+                  <span>No tasks</span>
+                </div>
+              )}
               {colTasks.map((task) => {
                 const overdue = isTaskOverdue(task.due_date, task.status);
                 return (

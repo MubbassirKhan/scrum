@@ -50,7 +50,7 @@ export function AdminSettingsPage() {
   }
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="settings-page max-w-3xl space-y-6">
       {err && (
         <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />

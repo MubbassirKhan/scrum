@@ -1,20 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  ListTodo,
-  Loader2,
-  UserCheck,
-  UserCog,
-  Users,
-  UserX,
-  X,
-} from 'lucide-react';
+import { ArrowUpRight, Clock, Kanban, UserCheck, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { employeesService } from '../../services/employees.service';
 import { tasksService } from '../../services/tasks.service';
 import { attendanceService } from '../../services/attendance.service';
 import type { CheckinRecord, EmployeeRecord, TaskRecord } from '../../types/models';
-import { MetricCard } from '../../components/ui/MetricCard';
+
 import { TaskPriorityBadge, TaskStatusBadge } from '../../components/ui/Badges';
 import { useRealtime } from '../../hooks/useRealtime';
 import {
@@ -67,8 +58,12 @@ export function AdminDashboardPage() {
   const currentlyCheckedIn = activeEmployees.filter((e) => checkedInIds.has(e.id)).length;
   const notCheckedIn = Math.max(0, activeEmployees.length - currentlyCheckedIn);
 
-  const inProgressTasks = tasks.filter((t) => t.status === 'In Progress').length;
-  const completedTasks = tasks.filter((t) => t.status === 'Completed').length;
+  const attendancePercent = activeEmployees.length ? Math.round(currentlyCheckedIn / activeEmployees.length * 100) : 0;
+  const pipeline = [
+    { label: 'To Do', color: '#8296aa' }, { label: 'In Progress', color: '#288adb' },
+    { label: 'Blocked', color: '#d97567' }, { label: 'In Review', color: '#fdbe46' },
+    { label: 'Completed', color: '#164874' },
+  ].map((item) => ({ ...item, count: tasks.filter((task) => task.status === item.label).length }));
   const overdueTasks = tasks.filter((t) => isTaskOverdue(t.due_date, t.status)).length;
 
   const selectedEmpTasks = selectedEmp
@@ -88,56 +83,28 @@ export function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* 8 Organization Metrics */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <MetricCard
-          label="Total Employees"
-          value={employees.length}
-          icon={Users}
-          accent="slate"
-        />
-        <MetricCard
-          label="Active Employees"
-          value={activeEmployees.length}
-          icon={UserCog}
-          accent="blue"
-        />
-        <MetricCard
-          label="Currently Checked In"
-          value={currentlyCheckedIn}
-          icon={UserCheck}
-          accent="emerald"
-        />
-        <MetricCard
-          label="Not Checked In"
-          value={notCheckedIn}
-          icon={UserX}
-          accent="amber"
-        />
-        <MetricCard
-          label="Total Tasks"
-          value={tasks.length}
-          icon={ListTodo}
-          accent="slate"
-        />
-        <MetricCard
-          label="In Progress Tasks"
-          value={inProgressTasks}
-          icon={Loader2}
-          accent="indigo"
-        />
-        <MetricCard
-          label="Completed Tasks"
-          value={completedTasks}
-          icon={CheckCircle2}
-          accent="emerald"
-        />
-        <MetricCard
-          label="Overdue Tasks"
-          value={overdueTasks}
-          icon={AlertTriangle}
-          accent="rose"
-        />
+      <div className="overview-grid">
+        <section className="attendance-summary">
+          <div className="summary-title"><UserCheck size={20} /><h2>Team attendance</h2></div>
+          <div className="attendance-body">
+            <div className="attendance-meter" aria-label="Active employees checked in">
+              <strong>{attendancePercent}%</strong>
+              <div className="attendance-track" aria-hidden="true"><span style={{ width: `${attendancePercent}%` }} /></div>
+            </div>
+            <div className="attendance-counts">
+              <p><i />Checked in <b>{currentlyCheckedIn}</b></p>
+              <p><i />Not checked in <b>{notCheckedIn}</b></p>
+              <small>{activeEmployees.length} active of {employees.length} employees</small>
+            </div>
+          </div>
+        </section>
+        <section className="work-summary">
+          <div className="summary-title"><Kanban size={20} /><h2>Task pipeline</h2><Link to="/admin/tasks" aria-label="Open team tasks"><ArrowUpRight size={19} /></Link></div>
+          <div className="pipeline-number">{tasks.length}<small>Total tasks</small></div>
+          <div className="pipeline-bar" aria-hidden="true">{pipeline.map((item) => item.count > 0 && <span key={item.label} style={{flex: item.count, background: item.color}} />)}</div>
+          <div className="pipeline-key">{pipeline.map((item) => <span key={item.label}><i style={{background: item.color}} />{item.label} <b>{item.count}</b></span>)}</div>
+          <p className="overdue"><Clock size={14} />{overdueTasks} overdue {overdueTasks === 1 ? 'task' : 'tasks'}</p>
+        </section>
       </div>
 
       {/* Employee Overview Table */}
@@ -188,7 +155,7 @@ export function AdminDashboardPage() {
                     className="hover:bg-blue-50/40 cursor-pointer transition-colors"
                   >
                     <td className="py-3 px-4 font-semibold text-slate-900 whitespace-nowrap">
-                      {emp.name}
+                      <button className="person-name" onClick={(event) => { event.stopPropagation(); setSelectedEmp(emp); }}><span aria-hidden="true">{emp.name.slice(0, 1)}</span>{emp.name}</button>
                     </td>
                     <td className="py-3 px-4 text-slate-600 whitespace-nowrap">
                       {emp.designation || '—'}

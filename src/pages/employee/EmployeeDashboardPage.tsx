@@ -170,11 +170,11 @@ export function EmployeeDashboardPage() {
   return (
     <div className="space-y-6">
       {/* Attendance Section */}
-      <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-xs space-y-4">
+      <div className="dashboard-hero space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2>
                 Welcome, {displayName}
               </h2>
               <span
@@ -280,10 +280,10 @@ export function EmployeeDashboardPage() {
       {/* Quick Task Creation */}
       <form
         onSubmit={handleQuickCreateTask}
-        className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs space-y-3"
+        className="quick-task glass-panel p-5 space-y-4"
       >
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+          <h3 className="text-base font-semibold tracking-tight text-slate-900">
             Quick Task Creation
           </h3>
           <button
@@ -298,10 +298,11 @@ export function EmployeeDashboardPage() {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-2.5">
+        <div className="quick-fields">
           <input
             type="text"
             required
+            aria-label="Task name"
             value={taskName}
             onChange={(e) => setTaskName(e.target.value)}
             placeholder="Task Name *"
@@ -310,12 +311,14 @@ export function EmployeeDashboardPage() {
           <input
             type="text"
             value={description}
+            aria-label="Description"
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Description (optional)"
             className="md:col-span-1 px-3 py-2 text-xs border border-slate-300 rounded-md"
           />
           <select
             value={priority}
+            aria-label="Priority"
             onChange={(e) => setPriority(e.target.value as TaskPriority)}
             className="px-2.5 py-2 text-xs border border-slate-300 rounded-md bg-white"
           >

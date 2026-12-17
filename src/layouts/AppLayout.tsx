@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
+  CalendarDays,
+  ChevronRight,
   Users,
   CheckSquare,
   Kanban,
@@ -10,17 +12,16 @@ import {
   Settings,
   UserCircle,
   LogOut,
-  Layers,
   Menu,
   X,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 const PAGE_TITLES: Record<string, string> = {
-  '/admin': 'Organization Dashboard',
-  '/admin/employees': 'Employee Management',
-  '/admin/tasks': 'All Organization Tasks',
-  '/admin/reports': 'Productivity & Attendance Reports',
+  '/admin': 'Organization overview',
+  '/admin/employees': 'Employee directory',
+  '/admin/tasks': 'Team tasks',
+  '/admin/reports': 'Productivity reports',
   '/admin/settings': 'Application Settings',
   '/dashboard': 'Employee Dashboard',
   '/my-tasks': 'My Tasks',
@@ -53,7 +54,7 @@ export function AppLayout() {
   const pageTitle = PAGE_TITLES[location.pathname] || 'Scrum Master';
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-slate-100 text-slate-900">
+    <div className="workspace flex h-dvh overflow-hidden text-slate-900">
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-30 bg-slate-950/45 backdrop-blur-[2px] lg:hidden"
@@ -68,9 +69,7 @@ export function AppLayout() {
       >
         <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-white/10 px-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-500 text-white shadow-sm shadow-blue-950/40">
-              <Layers className="h-[18px] w-[18px]" />
-            </div>
+            <img src="/ske-logo.png" alt="SKE" className="h-11 w-auto shrink-0" />
             <div className="leading-tight">
               <p className="text-sm font-semibold text-white">Scrum Master</p>
               <p className="mt-1 text-[10px] font-medium uppercase text-slate-500">
@@ -151,9 +150,9 @@ export function AppLayout() {
             >
               <Menu className="h-4 w-4" />
             </button>
-            <h1 className="truncate text-sm font-semibold text-slate-900 lg:text-base">
+            <div className="breadcrumb"><LayoutDashboard size={15} /><span>Workspace</span><ChevronRight size={14} /><strong>
               {pageTitle}
-            </h1>
+            </strong></div>
           </div>
 
           <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600">
@@ -163,7 +162,11 @@ export function AppLayout() {
         </header>
 
         <main className="min-h-0 flex-1 overflow-y-auto px-4 py-5 lg:px-8 lg:py-7">
-          <div className="mx-auto max-w-[1440px]">
+          <div className="page-content mx-auto max-w-[1480px]">
+            <div className="page-heading">
+              <h1>{pageTitle}</h1>
+              <span><CalendarDays size={15} />{new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date())}</span>
+            </div>
             <Outlet />
           </div>
         </main>

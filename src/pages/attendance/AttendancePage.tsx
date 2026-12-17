@@ -179,6 +179,7 @@ export function AttendancePage() {
       )}
 
       {/* Employee Check-In / Check-Out Panel */}
+      <div className="section-line"><h2>{isAdmin ? 'Team time log' : 'My time log'}</h2><span>{filteredRecords.length} records</span></div>
       {!isAdmin && (
         <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-xs space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
