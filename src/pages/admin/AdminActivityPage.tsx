@@ -1,0 +1,66 @@
+import { useEffect, useState } from 'react';
+import { useAuth } from '../../contexts/AuthContext';
+import { reportData, type ReportEmployee } from '../../services/reportData';
+import { supabase } from '../../utils/supabase';
+
+type Activity = {
+  id: number; occurred_at: string; employee_name: string; event: string; detail: string;
+};
+
+const events = ['Login', 'Check-in', 'Check-out', 'Attendance updated', 'Task created', 'Task updated', 'Task deleted'];
+
+export function AdminActivityPage() {
+  const { session } = useAuth();
+  const [employees, setEmployees] = useState<ReportEmployee[]>([]);
+  const [employee, setEmployee] = useState('');
+  const [event, setEvent] = useState('');
+  const [cursors, setCursors] = useState<number[]>([]);
+  const [rows, setRows] = useState<Activity[]>([]);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [refresh, setRefresh] = useState(0);
+  const before = cursors.at(-1) ?? null;
+  const token = session?.activityToken;
+
+  useEffect(() => {
+    let current = true;
+    setLoading(true);
+    setError('');
+    async function load() {
+      const [directory, result] = await Promise.all([
+        reportData.employees(),
+        supabase.rpc('read_employee_activity', { p_token: token ?? null, p_employee: employee || null, p_event: event || null, p_before: before }),
+      ]);
+      if (result.error?.code === 'PGRST202') {
+        throw new Error('The activity log is unavailable in this database. Apply migration 003_employee_activity.sql to the connected Supabase project, then sign in again.');
+      }
+      if (result.error) throw new Error(result.error.message);
+      if (current) {
+        setEmployees(directory);
+        setRows(result.data || []);
+      }
+    }
+    load().catch(err => { if (current) setError(err.message); })
+      .finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
+  }, [token, employee, event, before, refresh]);
+
+  return <section className="glass-panel p-5 space-y-4">
+    <div className="report-filters">
+      <label>Employee<select value={employee} onChange={e => { setEmployee(e.target.value); setCursors([]); }}>
+        <option value="">All employees</option>{employees.map(emp => <option key={emp.id} value={emp.id}>{emp.name}</option>)}
+      </select></label>
+      <label>Activity<select value={event} onChange={e => { setEvent(e.target.value); setCursors([]); }}>
+        <option value="">All events</option>{events.map(name => <option key={name}>{name}</option>)}
+      </select></label>
+      <button onClick={() => { setCursors([]); setRefresh(n => n + 1); }}>Refresh</button>
+    </div>
+    {loading ? <p role="status">Loading activity…</p> : error ? <p role="alert">{error}</p> :
+      <><div className="overflow-x-auto"><table className="report-table">
+        <thead><tr>{['Time (local)', 'Employee', 'Activity', 'Details'].map(label => <th key={label}>{label}</th>)}</tr></thead>
+        <tbody>{rows.slice(0,50).map(row => <tr key={row.id}><td>{new Date(row.occurred_at).toLocaleString()}</td><td>{row.employee_name}</td><td>{row.event}</td><td>{row.detail}</td></tr>)}</tbody>
+      </table></div>{!rows.length && <p>No activity matches these filters.</p>}
+      <div className="report-filters"><button disabled={!cursors.length} onClick={() => setCursors(c => c.slice(0,-1))}>Newer</button>
+        <button disabled={rows.length <= 50} onClick={() => setCursors(c => [...c,rows[49].id])}>Older</button></div></>}
+  </section>;
+}

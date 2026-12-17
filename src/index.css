@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+.report-filters { display:flex; align-items:end; flex-wrap:wrap; gap:.8rem; }
+.report-filters label { display:grid; gap:.3rem; font-size:.8rem; font-weight:600; color:#29445e; }
+.report-filters :is(select,input,button) { border:1px solid #c3d4e4; padding:.5rem .8rem; background:white; }
+.report-filters button { min-height:2.45rem; color:#154e80; font-size:.85rem; }
+.report-filters button:disabled { opacity:.45; }
+.report-table { width:100%; text-align:left; border-collapse:collapse; }
+.report-table :is(th,td) { padding:.7rem; border-bottom:1px solid #dce6ef; }
+
 :root {
   --ink: #102c49;
   --logo-blue: #288adb;

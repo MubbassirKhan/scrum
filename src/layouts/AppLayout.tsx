@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
   CalendarDays,
+  History,
   ChevronRight,
   Users,
   CheckSquare,
@@ -22,6 +23,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin/employees': 'Employee directory',
   '/admin/tasks': 'Team tasks',
   '/admin/reports': 'Productivity reports',
+  '/admin/activity': 'Employee activity',
   '/admin/settings': 'Application Settings',
   '/dashboard': 'Employee Dashboard',
   '/my-tasks': 'My Tasks',
@@ -40,6 +42,7 @@ export function AppLayout() {
     { to: '/admin/tasks', label: 'All Tasks', icon: Kanban },
     { to: '/attendance', label: 'Attendance', icon: Clock },
     { to: '/admin/reports', label: 'Reports', icon: BarChart3 },
+    { to: '/admin/activity', label: 'Activity log', icon: History },
     { to: '/admin/settings', label: 'Settings', icon: Settings },
   ];
 

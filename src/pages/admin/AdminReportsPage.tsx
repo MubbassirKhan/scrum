@@ -11,31 +11,38 @@ import {
   YAxis,
 } from 'recharts';
 import { CheckCircle2, Clock, ListTodo, Users } from 'lucide-react';
-import { employeesService } from '../../services/employees.service';
-import { tasksService } from '../../services/tasks.service';
-import { attendanceService } from '../../services/attendance.service';
-import type { CheckinRecord, EmployeeRecord, TaskRecord } from '../../types/models';
+import { reportData } from '../../services/reportData';
 import { MetricCard } from '../../components/ui/MetricCard';
 import { calculateMinutesBetween, formatMinutesToDuration } from '../../utils/format';
 
 const STATUS_COLORS = ['#8296aa', '#288adb', '#d97567', '#fdbe46', '#164874'];
 
 export function AdminReportsPage() {
-  const [employees, setEmployees] = useState<EmployeeRecord[]>([]);
-  const [tasks, setTasks] = useState<TaskRecord[]>([]);
-  const [checkins, setCheckins] = useState<CheckinRecord[]>([]);
+  const [directory, setEmployees] = useState<Awaited<ReturnType<typeof reportData.employees>>>([]);
+  const [allTasks, setTasks] = useState<Awaited<ReturnType<typeof reportData.tasks>>>([]);
+  const [attendance, setCheckins] = useState<Awaited<ReturnType<typeof reportData.attendance>>>([]);
+  const [employee, setEmployee] = useState('');
+  const [status, setStatus] = useState('');
+  const [priority, setPriority] = useState('');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
     try {
       const [e, t, c] = await Promise.all([
-        employeesService.listAll(),
-        tasksService.listAll(),
-        attendanceService.listAll(),
+        reportData.employees(),
+        reportData.tasks(),
+        reportData.attendance(),
       ]);
       setEmployees(e);
       setTasks(t);
       setCheckins(c);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load reports.');
     } finally {
       setLoading(false);
     }
@@ -45,6 +52,15 @@ export function AdminReportsPage() {
     load();
   }, [load]);
 
+  const employees = directory.filter(e => !employee || e.id === employee);
+  const names = new Map(employees.map(e => [e.id, e.name]));
+  const inRange = (date: string | null) => (!from || (date !== null && date >= from)) && (!to || (date !== null && date <= to));
+  const invalidRange = Boolean(from && to && from > to);
+  const tasks = allTasks.filter(task => (!employee || task.e_id === employee)
+    && (!priority || task.priority === priority)
+    && (!status || (status === 'Pending' ? task.status !== 'Completed' : task.status === status))
+    && inRange(task.due_date));
+  const checkins = attendance.filter(c => (!employee || c.e_id === employee) && inRange(c.date));
   const completed = tasks.filter((t) => t.status === 'Completed').length;
   const completionRate =
     tasks.length > 0 ? Math.round((completed / tasks.length) * 100) : 0;
@@ -65,7 +81,7 @@ export function AdminReportsPage() {
   const empProductivity = employees.map((emp) => {
     const empTasks = tasks.filter((t) => t.e_id === emp.id);
     return {
-      name: emp.name.split(' ')[0],
+      name: emp.name,
       completed: empTasks.filter((t) => t.status === 'Completed').length,
       active: empTasks.filter((t) => t.status !== 'Completed').length,
     };
@@ -77,6 +93,25 @@ export function AdminReportsPage() {
 
   return (
     <div className="space-y-6">
+      {error ? <div role="alert">{error} <button onClick={load}>Retry</button></div> : <>
+      <section className="glass-panel p-5">
+        <div className="report-filters">
+          <label>Employee<select value={employee} onChange={e => setEmployee(e.target.value)}>
+            <option value="">All employees</option>{directory.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
+          </select></label>
+          <label>Task status<select value={status} onChange={e => setStatus(e.target.value)}>
+            <option value="">All statuses</option>{['Pending','To Do','In Progress','Blocked','In Review','Completed'].map(s => <option key={s}>{s}</option>)}
+          </select></label>
+          <label>Priority<select value={priority} onChange={e => setPriority(e.target.value)}>
+            <option value="">All priorities</option>{['Low','Medium','High','Critical'].map(p => <option key={p}>{p}</option>)}
+          </select></label>
+          <label>From<input type="date" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)} /></label>
+          <label>Through<input type="date" value={to} min={from || undefined} onChange={e => setTo(e.target.value)} /></label>
+          <button onClick={() => { setEmployee(''); setStatus(''); setPriority(''); setFrom(''); setTo(''); }}>Reset filters</button>
+        </div>
+        <p className="mt-3 text-xs text-slate-600">Dates apply to task due dates and attendance workdays. Pending includes every unfinished task.</p>
+      </section>
+      {invalidRange ? <p role="alert">Choose an end date on or after the start date.</p> : <>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard label="Employees" value={employees.length} icon={Users} accent="slate" />
         <MetricCard label="Total Tasks" value={tasks.length} icon={ListTodo} accent="blue" />
@@ -134,6 +169,14 @@ export function AdminReportsPage() {
           </div>
         </div>
       </div>
+      <section className="glass-panel p-5">
+        <h2 className="mb-3 font-semibold">Matching tasks ({tasks.length})</h2>
+        {tasks.length ? <div className="overflow-x-auto"><table className="report-table">
+          <thead><tr>{['Employee','Task','Status','Priority','Due date'].map(label => <th key={label}>{label}</th>)}</tr></thead>
+          <tbody>{tasks.map(t => <tr key={t.id}><td>{names.get(t.e_id)}</td><td>{t.task_name}</td><td>{t.status}</td><td>{t.priority}</td><td>{t.due_date || 'Unscheduled'}</td></tr>)}</tbody>
+        </table></div> : <p>No tasks match these filters.</p>}
+      </section>
+      </>}</>}
     </div>
   );
 }

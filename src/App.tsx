@@ -7,6 +7,7 @@ import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { AdminEmployeesPage } from './pages/admin/AdminEmployeesPage';
 import { AdminAllTasksPage } from './pages/admin/AdminAllTasksPage';
 import { AdminReportsPage } from './pages/admin/AdminReportsPage';
+import { AdminActivityPage } from './pages/admin/AdminActivityPage';
 import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
 import { EmployeeDashboardPage } from './pages/employee/EmployeeDashboardPage';
 import { EmployeeProfilePage } from './pages/employee/EmployeeProfilePage';
@@ -41,6 +42,7 @@ export function App() {
               <Route path="/admin/employees" element={<AdminEmployeesPage />} />
               <Route path="/admin/tasks" element={<AdminAllTasksPage />} />
               <Route path="/admin/reports" element={<AdminReportsPage />} />
+              <Route path="/admin/activity" element={<AdminActivityPage />} />
               <Route path="/admin/settings" element={<AdminSettingsPage />} />
               <Route path="/my-tasks" element={<Navigate to="/admin/tasks" replace />} />
             </Route>

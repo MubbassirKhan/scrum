@@ -5,6 +5,7 @@ import type { AdminRecord, EmployeeRecord, UserRole } from '../types/models';
 const SESSION_STORAGE_KEY = 'scrum_master_session';
 
 interface StoredSession {
+  activityToken?: string;
   id: string;
   role: UserRole;
 }
@@ -114,6 +115,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const res = data as {
       error?: string;
       role?: UserRole;
+      activity_token?: string;
       profile?: AdminRecord | EmployeeRecord;
     };
 
@@ -125,7 +127,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { error: 'Invalid email or password.' };
     }
 
-    const nextSession: StoredSession = { id: res.profile.id, role: res.role };
+    const nextSession: StoredSession = { id: res.profile.id, role: res.role, activityToken: res.activity_token };
     localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(nextSession));
     setSession(nextSession);
     setRole(res.role);
@@ -142,6 +144,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
+    if (session?.activityToken) {
+      void Promise.resolve(supabase.rpc('close_activity_session', { p_token: session.activityToken })).catch(() => {});
+    }
     localStorage.removeItem(SESSION_STORAGE_KEY);
     setSession(null);
     setRole(null);
