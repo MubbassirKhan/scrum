@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { isSupabaseConfigured, supabase } from '../utils/supabase';
 
 interface UseRealtimeParams {
@@ -16,6 +16,8 @@ export function useRealtime({
   enabled = true,
   onChange,
 }: UseRealtimeParams) {
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useEffect(() => {
     if (!isSupabaseConfigured || !enabled) return;
 
@@ -30,12 +32,16 @@ export function useRealtime({
           ...(filter ? { filter } : {}),
         },
         () => {
-          onChange();
+          if (timer.current) clearTimeout(timer.current);
+          timer.current = setTimeout(() => {
+            void onChange();
+          }, 180);
         }
       )
       .subscribe();
 
     return () => {
+      if (timer.current) clearTimeout(timer.current);
       supabase.removeChannel(sub);
     };
   }, [channel, table, filter, enabled, onChange]);

@@ -1,4 +1,5 @@
 import { supabase } from '../utils/supabase';
+import { invalidateQuery, queryCache } from '../utils/queryCache';
 import type { TaskPriority, TaskRecord, TaskStatus } from '../types/models';
 
 export interface CreateTaskPayload {
@@ -26,22 +27,28 @@ const TASK_SELECT =
 
 export const tasksService = {
   async listAll(): Promise<TaskRecord[]> {
-    const { data, error } = await supabase
-      .from('tasks')
-      .select(TASK_SELECT)
-      .order('updated_at', { ascending: false });
-    if (error) throw new Error(error.message);
-    return (data as unknown as TaskRecord[]) || [];
+    return queryCache('tasks:all', 15_000, async () => {
+      const { data, error } = await supabase
+        .from('tasks')
+        .select(TASK_SELECT)
+        .order('updated_at', { ascending: false })
+        .limit(500);
+      if (error) throw new Error(error.message);
+      return (data as unknown as TaskRecord[]) || [];
+    });
   },
 
   async listByEmployee(employeeId: string): Promise<TaskRecord[]> {
-    const { data, error } = await supabase
-      .from('tasks')
-      .select(TASK_SELECT)
-      .eq('e_id', employeeId)
-      .order('updated_at', { ascending: false });
-    if (error) throw new Error(error.message);
-    return (data as unknown as TaskRecord[]) || [];
+    return queryCache(`tasks:employee:${employeeId}`, 15_000, async () => {
+      const { data, error } = await supabase
+        .from('tasks')
+        .select(TASK_SELECT)
+        .eq('e_id', employeeId)
+        .order('updated_at', { ascending: false })
+        .limit(300);
+      if (error) throw new Error(error.message);
+      return (data as unknown as TaskRecord[]) || [];
+    });
   },
 
   async create(payload: CreateTaskPayload): Promise<TaskRecord> {
@@ -59,6 +66,7 @@ export const tasksService = {
       .select(TASK_SELECT)
       .single();
     if (error) throw new Error(error.message);
+    invalidateQuery('tasks:');
     return data as unknown as TaskRecord;
   },
 
@@ -70,11 +78,13 @@ export const tasksService = {
       .select(TASK_SELECT)
       .single();
     if (error) throw new Error(error.message);
+    invalidateQuery('tasks:');
     return data as unknown as TaskRecord;
   },
 
   async remove(id: string): Promise<void> {
     const { error } = await supabase.from('tasks').delete().eq('id', id);
     if (error) throw new Error(error.message);
+    invalidateQuery('tasks:');
   },
 };

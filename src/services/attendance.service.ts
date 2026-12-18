@@ -1,4 +1,5 @@
 import { supabase } from '../utils/supabase';
+import { invalidateQuery, queryCache } from '../utils/queryCache';
 import type { CheckinAuditLog, CheckinRecord } from '../types/models';
 
 const CHECKIN_SELECT =
@@ -6,26 +7,30 @@ const CHECKIN_SELECT =
 
 export const attendanceService = {
   async listByEmployee(employeeId: string): Promise<CheckinRecord[]> {
-    const { data, error } = await supabase
-      .from('checkins')
-      .select(CHECKIN_SELECT)
-      .eq('e_id', employeeId)
-      .order('date', { ascending: false })
-      .order('intime', { ascending: false })
-      .limit(120);
-    if (error) throw new Error(error.message);
-    return (data as unknown as CheckinRecord[]) || [];
+    return queryCache(`attendance:employee:${employeeId}`, 10_000, async () => {
+      const { data, error } = await supabase
+        .from('checkins')
+        .select(CHECKIN_SELECT)
+        .eq('e_id', employeeId)
+        .order('date', { ascending: false })
+        .order('intime', { ascending: false })
+        .limit(120);
+      if (error) throw new Error(error.message);
+      return (data as unknown as CheckinRecord[]) || [];
+    });
   },
 
   async listAll(): Promise<CheckinRecord[]> {
-    const { data, error } = await supabase
-      .from('checkins')
-      .select(CHECKIN_SELECT)
-      .order('date', { ascending: false })
-      .order('intime', { ascending: false })
-      .limit(300);
-    if (error) throw new Error(error.message);
-    return (data as unknown as CheckinRecord[]) || [];
+    return queryCache('attendance:all', 10_000, async () => {
+      const { data, error } = await supabase
+        .from('checkins')
+        .select(CHECKIN_SELECT)
+        .order('date', { ascending: false })
+        .order('intime', { ascending: false })
+        .limit(300);
+      if (error) throw new Error(error.message);
+      return (data as unknown as CheckinRecord[]) || [];
+    });
   },
 
   async checkIn(employeeId: string): Promise<CheckinRecord> {
@@ -39,6 +44,7 @@ export const attendanceService = {
     if (data?.error) {
       throw new Error(data.error);
     }
+    invalidateQuery('attendance:');
     return data.checkin as CheckinRecord;
   },
 
@@ -53,6 +59,7 @@ export const attendanceService = {
     if (data?.error) {
       throw new Error(data.error);
     }
+    invalidateQuery('attendance:');
     return data.checkin as CheckinRecord;
   },
 
@@ -87,6 +94,7 @@ export const attendanceService = {
     });
 
     if (auditErr) throw new Error(auditErr.message);
+    invalidateQuery('attendance:');
   },
 
   async listAuditLogs(): Promise<CheckinAuditLog[]> {

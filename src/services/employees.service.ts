@@ -1,4 +1,5 @@
 import { supabase } from '../utils/supabase';
+import { invalidateQuery, queryCache } from '../utils/queryCache';
 import type { EmployeeRecord } from '../types/models';
 
 const EMPLOYEE_COLUMNS =
@@ -28,12 +29,15 @@ export interface UpdateEmployeePayload {
 
 export const employeesService = {
   async listAll(): Promise<EmployeeRecord[]> {
-    const { data, error } = await supabase
-      .from('employees')
-      .select(EMPLOYEE_COLUMNS)
-      .order('name');
-    if (error) throw new Error(error.message);
-    return (data as EmployeeRecord[]) || [];
+    return queryCache('employees:all', 30_000, async () => {
+      const { data, error } = await supabase
+        .from('employees')
+        .select(EMPLOYEE_COLUMNS)
+        .order('name')
+        .limit(1000);
+      if (error) throw new Error(error.message);
+      return (data as EmployeeRecord[]) || [];
+    });
   },
 
   async getById(id: string): Promise<EmployeeRecord | null> {
@@ -64,6 +68,7 @@ export const employeesService = {
       .single();
 
     if (error) throw new Error(error.message);
+    invalidateQuery('employees:');
     return data as EmployeeRecord;
   },
 
@@ -81,6 +86,7 @@ export const employeesService = {
       .single();
 
     if (error) throw new Error(error.message);
+    invalidateQuery('employees:');
     return data as EmployeeRecord;
   },
 };
