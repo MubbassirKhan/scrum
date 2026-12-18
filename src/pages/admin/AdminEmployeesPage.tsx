@@ -35,6 +35,14 @@ export function AdminEmployeesPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const nextEmployeeCodePreview = () => {
+    const highestSavedCode = employees.reduce((highest, employee) => {
+      const suffix = employee.employee_code?.match(/^EMP-(\d+)$/i)?.[1];
+      return suffix ? Math.max(highest, Number(suffix)) : highest;
+    }, 0);
+    return `EMP-${String(highestSavedCode + 1).padStart(3, '0')}`;
+  };
+
   // Detail Drawer
   const [detailEmp, setDetailEmp] = useState<EmployeeRecord | null>(null);
   const [detailTasks, setDetailTasks] = useState<TaskRecord[]>([]);
@@ -62,9 +70,13 @@ export function AdminEmployeesPage() {
     setDesignation('');
     setDepartment('Engineering');
     setJoiningDate('');
-    setEmployeeCode('');
+    setEmployeeCode(nextEmployeeCodePreview());
     setError(null);
     setModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setModalOpen(false);
   };
 
   const openEditModal = (emp: EmployeeRecord) => {
@@ -177,6 +189,7 @@ export function AdminEmployeesPage() {
         <button
           type="button"
           onClick={openAddModal}
+          disabled={loading}
           className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
         >
           <UserPlus className="w-4 h-4" />
@@ -285,7 +298,7 @@ export function AdminEmployeesPage() {
               </h3>
               <button
                 type="button"
-                onClick={() => setModalOpen(false)}
+                onClick={closeModal}
                 className="p-1 text-slate-400 hover:text-slate-700"
               >
                 <X className="w-4 h-4" />
@@ -319,9 +332,11 @@ export function AdminEmployeesPage() {
                     type="text"
                     value={employeeCode}
                     onChange={(e) => setEmployeeCode(e.target.value)}
-                    placeholder="EMP-001"
-                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-md"
+                    readOnly
+                    placeholder="Generated automatically"
+                              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-md read-only:bg-slate-50 read-only:text-slate-600"
                   />
+                  {!editingEmp && <p className="mt-1 text-[10px] text-slate-500">Preview only. The final code is assigned when saved.</p>}
                 </div>
               </div>
 
@@ -410,7 +425,7 @@ export function AdminEmployeesPage() {
               <div className="pt-3 border-t border-slate-200 flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setModalOpen(false)}
+                  onClick={closeModal}
                   className="px-4 py-2 text-xs font-semibold text-slate-700 border border-slate-300 rounded-md"
                 >
                   Cancel
