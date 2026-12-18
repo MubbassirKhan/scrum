@@ -38,7 +38,7 @@ export function EmployeeDashboardPage() {
   const [tasks, setTasks] = useState<TaskRecord[]>([]);
   const [checkins, setCheckins] = useState<CheckinRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [attBusy, setAttBusy] = useState(false);
+  const [attAction, setAttAction] = useState<'checkin' | 'checkout' | null>(null);
   const [attError, setAttError] = useState<string | null>(null);
 
   // Quick Task Creation
@@ -97,8 +97,8 @@ export function EmployeeDashboardPage() {
   }, 0);
 
   const handleCheckIn = async () => {
-    if (!user?.id) return;
-    setAttBusy(true);
+    if (!user?.id || attAction) return;
+    setAttAction('checkin');
     setAttError(null);
     try {
       await attendanceService.checkIn(user.id);
@@ -106,13 +106,13 @@ export function EmployeeDashboardPage() {
     } catch (err) {
       setAttError(err instanceof Error ? err.message : 'Check-in failed.');
     } finally {
-      setAttBusy(false);
+      setAttAction(null);
     }
   };
 
   const handleCheckOut = async () => {
-    if (!user?.id) return;
-    setAttBusy(true);
+    if (!user?.id || attAction) return;
+    setAttAction('checkout');
     setAttError(null);
     try {
       await attendanceService.checkOut(user.id);
@@ -120,7 +120,7 @@ export function EmployeeDashboardPage() {
     } catch (err) {
       setAttError(err instanceof Error ? err.message : 'Check-out failed.');
     } finally {
-      setAttBusy(false);
+      setAttAction(null);
     }
   };
 
@@ -226,24 +226,34 @@ export function EmployeeDashboardPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0" aria-live="polite">
             <button
               type="button"
-              disabled={attBusy || Boolean(activeSession)}
+              disabled={Boolean(attAction) || Boolean(activeSession)}
+              aria-busy={attAction === 'checkin'}
               onClick={handleCheckIn}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold disabled:opacity-45 disabled:cursor-not-allowed"
+              className="inline-flex min-w-[104px] items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-all duration-200 disabled:opacity-45 disabled:cursor-not-allowed"
             >
-              <LogIn className="w-4 h-4" />
-              Check In
+              {attAction === 'checkin' ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <LogIn className="w-4 h-4" />
+              )}
+              {attAction === 'checkin' ? 'Checking In' : 'Check In'}
             </button>
             <button
               type="button"
-              disabled={attBusy || !activeSession}
+              disabled={Boolean(attAction) || !activeSession}
+              aria-busy={attAction === 'checkout'}
               onClick={handleCheckOut}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold disabled:opacity-45 disabled:cursor-not-allowed"
+              className="inline-flex min-w-[112px] items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition-all duration-200 disabled:opacity-45 disabled:cursor-not-allowed"
             >
-              <LogOut className="w-4 h-4" />
-              Check Out
+              {attAction === 'checkout' ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <LogOut className="w-4 h-4" />
+              )}
+              {attAction === 'checkout' ? 'Checking Out' : 'Check Out'}
             </button>
           </div>
         </div>
