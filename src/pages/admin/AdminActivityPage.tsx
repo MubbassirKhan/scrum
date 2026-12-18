@@ -10,7 +10,10 @@ type Activity = {
 const events = ['Login', 'Check-in', 'Check-out', 'Attendance updated', 'Task created', 'Task updated', 'Task deleted'];
 
 export function AdminActivityPage() {
-  const { session } = useAuth();
+  const { session, adminProfile, signIn } = useAuth();
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const [password, setPassword] = useState('');
+  const [verifying, setVerifying] = useState(false);
   const [employees, setEmployees] = useState<ReportEmployee[]>([]);
   const [employee, setEmployee] = useState('');
   const [event, setEvent] = useState('');
@@ -26,6 +29,7 @@ export function AdminActivityPage() {
     let current = true;
     setLoading(true);
     setError('');
+    setNeedsVerification(false);
     async function load() {
       const [directory, result] = await Promise.all([
         reportData.employees(),
@@ -33,6 +37,10 @@ export function AdminActivityPage() {
       ]);
       if (result.error?.code === 'PGRST202') {
         throw new Error('The activity log is unavailable in this database. Apply migration 003_employee_activity.sql to the connected Supabase project, then sign in again.');
+      }
+      if (result.error?.code === '42501' && current) {
+        setNeedsVerification(true);
+        return;
       }
       if (result.error) throw new Error(result.error.message);
       if (current) {
@@ -55,7 +63,29 @@ export function AdminActivityPage() {
       </select></label>
       <button onClick={() => { setCursors([]); setRefresh(n => n + 1); }}>Refresh</button>
     </div>
-    {loading ? <p role="status">Loading activity…</p> : error ? <p role="alert">{error}</p> :
+    {loading ? <p role="status">Loading activity…</p> : needsVerification && adminProfile ? (
+      <form className="report-filters" onSubmit={async e => {
+        e.preventDefault();
+        setVerifying(true);
+        setError('');
+        try {
+          const result = await signIn(adminProfile.mail, password);
+          setPassword('');
+          if (result.error) setError(result.error);
+          else setRefresh(n => n + 1);
+        } catch {
+          setError('Could not verify your session. Please try again.');
+        } finally {
+          setVerifying(false);
+        }
+      }}>
+        <label>Confirm your admin password to view activity
+          <input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} />
+        </label>
+        <button disabled={verifying}>{verifying ? 'Verifying…' : 'Unlock activity log'}</button>
+        {error && <p role="alert">{error}</p>}
+      </form>
+    ) : error ? <p role="alert">{error}</p> :
       <><div className="overflow-x-auto"><table className="report-table">
         <thead><tr>{['Time (local)', 'Employee', 'Activity', 'Details'].map(label => <th key={label}>{label}</th>)}</tr></thead>
         <tbody>{rows.slice(0,50).map(row => <tr key={row.id}><td>{new Date(row.occurred_at).toLocaleString()}</td><td>{row.employee_name}</td><td>{row.event}</td><td>{row.detail}</td></tr>)}</tbody>
