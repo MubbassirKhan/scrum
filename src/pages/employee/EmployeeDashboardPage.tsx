@@ -28,6 +28,7 @@ import {
   formatCheckinDuration,
   formatMinutesToDuration,
   formatShortDate,
+  formatTaskStatus,
   formatTime12h,
   getTodayISODate,
 } from '../../utils/format';
@@ -265,7 +266,7 @@ export function EmployeeDashboardPage() {
           accent="indigo"
         />
         <MetricCard
-          label="Blocked"
+          label={formatTaskStatus('Blocked')}
           value={blockedCount}
           icon={AlertOctagon}
           accent="rose"

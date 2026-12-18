@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Calendar, Edit2, Trash2, AlertCircle, LoaderCircle, Inbox, CirclePlay, ShieldAlert, ScanEye, CircleCheck } from 'lucide-react';
 import type { TaskRecord, TaskStatus } from '../../types/models';
 import { TaskPriorityBadge } from '../ui/Badges';
-import { formatShortDate, isTaskOverdue } from '../../utils/format';
+import { formatShortDate, formatTaskStatus, isTaskOverdue } from '../../utils/format';
 
 const COLUMNS: TaskStatus[] = [
   'To Do',
@@ -81,7 +81,7 @@ export function TaskKanbanBoard({
               </h2>
               <p id="task-update-description" className="mt-1 truncate text-xs text-slate-600">
                 <span className="font-medium text-slate-800">{savingTask.name}</span>
-                {' '}to {savingTask.status}
+                {' '}to {formatTaskStatus(savingTask.status)}
               </p>
             </div>
           </div>
@@ -109,7 +109,7 @@ export function TaskKanbanBoard({
               className="board-lane flex flex-col gap-2"
             >
               <div className="lane-header flex items-center justify-between px-1.5 py-1">
-                <span className="lane-title text-xs font-semibold text-slate-800">{colStatus}</span>
+                <span className="lane-title text-xs font-semibold text-slate-800">{formatTaskStatus(colStatus)}</span>
                 <span className="lane-count px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 tabular-nums">
                   {colTasks.length}
                 </span>

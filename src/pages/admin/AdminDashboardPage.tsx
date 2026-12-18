@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { employeesService } from '../../services/employees.service';
 import { tasksService } from '../../services/tasks.service';
 import { attendanceService } from '../../services/attendance.service';
-import type { CheckinRecord, EmployeeRecord, TaskRecord } from '../../types/models';
+import type { CheckinRecord, EmployeeRecord, TaskRecord, TaskStatus } from '../../types/models';
 
 import { TaskPriorityBadge, TaskStatusBadge } from '../../components/ui/Badges';
 import { MetricCard } from '../../components/ui/MetricCard';
@@ -60,11 +60,12 @@ export function AdminDashboardPage() {
   const notCheckedIn = Math.max(0, activeEmployees.length - currentlyCheckedIn);
 
   const attendancePercent = activeEmployees.length ? Math.round(currentlyCheckedIn / activeEmployees.length * 100) : 0;
-  const pipeline = [
-    { label: 'To Do', color: '#8296aa' }, { label: 'In Progress', color: '#288adb' },
-    { label: 'Blocked', color: '#d97567' }, { label: 'In Review', color: '#fdbe46' },
-    { label: 'Completed', color: '#164874' },
-  ].map((item) => ({ ...item, count: tasks.filter((task) => task.status === item.label).length }));
+  const pipelineConfig: { label: string; status: TaskStatus; color: string }[] = [
+    { label: 'To Do', status: 'To Do', color: '#8296aa' }, { label: 'In Progress', status: 'In Progress', color: '#288adb' },
+    { label: 'Hold', status: 'Blocked', color: '#d97567' }, { label: 'In Review', status: 'In Review', color: '#fdbe46' },
+    { label: 'Completed', status: 'Completed', color: '#164874' },
+  ];
+  const pipeline = pipelineConfig.map((item) => ({ ...item, count: tasks.filter((task) => task.status === item.status).length }));
   const overdueTasks = tasks.filter((t) => isTaskOverdue(t.due_date, t.status)).length;
   const nextWeekDate = new Date(`${today}T12:00:00`);
   nextWeekDate.setDate(nextWeekDate.getDate() + 7);
@@ -130,7 +131,7 @@ export function AdminDashboardPage() {
           <MetricCard label="Open due today" value={dueTodayTasks.length} icon={CalendarDays} accent="amber" />
           <MetricCard label="Due in next 7 days" value={dueNextWeekTasks.length} icon={Clock} accent="blue" />
           <MetricCard label="Overdue" value={overdueTasks} icon={AlertTriangle} accent="rose" />
-          <MetricCard label="Blocked" value={blockedTasks} icon={ShieldAlert} accent="rose" />
+          <MetricCard label="Hold" value={blockedTasks} icon={ShieldAlert} accent="rose" />
         </div>
         <div className="daily-deadline-list">
           <div className="daily-deadline-heading">

@@ -1,3 +1,9 @@
+import type { TaskStatus } from '../types/models';
+
+export function formatTaskStatus(status: TaskStatus): string {
+  return status === 'Blocked' ? 'Hold' : status;
+}
+
 export function getTodayISODate(): string {
   const now = new Date();
   const y = now.getFullYear();

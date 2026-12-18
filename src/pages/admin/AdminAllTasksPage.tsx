@@ -8,7 +8,7 @@ import { TaskModal } from '../../components/tasks/TaskModal';
 import { TaskPriorityBadge, TaskStatusBadge } from '../../components/ui/Badges';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { DropdownSelect } from '../../components/ui/DropdownSelect';
-import { formatShortDate } from '../../utils/format';
+import { formatShortDate, formatTaskStatus } from '../../utils/format';
 import { useRealtime } from '../../hooks/useRealtime';
 
 export function AdminAllTasksPage() {
@@ -114,7 +114,7 @@ export function AdminAllTasksPage() {
           <DropdownSelect ariaLabel="Status filter" value={statusFilter} onChange={setStatusFilter}
             className="task-filter-select" options={[
               { value: 'ALL', label: 'All Statuses' },
-              ...['To Do', 'In Progress', 'Blocked', 'In Review', 'Completed'].map(status => ({ value: status, label: status })),
+              ...(['To Do', 'In Progress', 'Blocked', 'In Review', 'Completed'] as TaskStatus[]).map(status => ({ value: status, label: formatTaskStatus(status) })),
             ]} />
 
           <input

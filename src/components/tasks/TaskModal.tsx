@@ -7,7 +7,7 @@ import type {
   TaskStatus,
 } from '../../types/models';
 import { tasksService } from '../../services/tasks.service';
-import { getTodayISODate } from '../../utils/format';
+import { formatTaskStatus, getTodayISODate } from '../../utils/format';
 import { DropdownSelect } from '../ui/DropdownSelect';
 
 interface TaskModalProps {
@@ -208,7 +208,7 @@ export function TaskModal({
                 value={status}
                 onChange={value => setStatus(value as TaskStatus)}
                 className="w-full"
-                options={STATUSES.map(status => ({ value: status, label: status }))}
+                options={STATUSES.map(status => ({ value: status, label: formatTaskStatus(status) }))}
               />
             </div>
           </div>

@@ -1,4 +1,5 @@
 import type { TaskPriority, TaskStatus } from '../../types/models';
+import { formatTaskStatus } from '../../utils/format';
 
 const STATUS_STYLE: Record<TaskStatus, string> = {
   'To Do': 'bg-slate-100 text-slate-700 border-slate-200',
@@ -32,7 +33,7 @@ export function TaskStatusBadge({ status }: { status: TaskStatus }) {
     <span
       className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border ${STATUS_STYLE[status]}`}
     >
-      {status}
+      {formatTaskStatus(status)}
     </span>
   );
 }
