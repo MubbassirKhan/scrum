@@ -82,7 +82,7 @@ export function AdminDashboardPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="admin-dashboard space-y-6">
       <div className="overview-grid">
         <section className="attendance-summary">
           <div className="summary-title"><UserCheck size={20} /><h2>Team attendance</h2></div>
@@ -107,17 +107,14 @@ export function AdminDashboardPage() {
         </section>
       </div>
 
-      {/* Employee Overview Table */}
       <div className="bg-white border border-slate-200 rounded-lg shadow-xs overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-900">Employee Overview</h2>
-          <span className="text-xs text-slate-500">
-            Click an employee to inspect profile &amp; tasks
-          </span>
+        <div className="employee-overview-header">
+          <h2>Employee Overview</h2>
+          <span>{employees.length} employees</span>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="employee-overview-table w-full text-left border-collapse text-xs">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase">
               <tr>
                 <th className="py-2.5 px-4 font-semibold">Employee Name</th>
@@ -149,13 +146,9 @@ export function AdminDashboardPage() {
                 ).length;
 
                 return (
-                  <tr
-                    key={emp.id}
-                    onClick={() => setSelectedEmp(emp)}
-                    className="hover:bg-blue-50/40 cursor-pointer transition-colors"
-                  >
+                  <tr key={emp.id} className="hover:bg-blue-50/40 transition-colors">
                     <td className="py-3 px-4 font-semibold text-slate-900 whitespace-nowrap">
-                      <button className="person-name" onClick={(event) => { event.stopPropagation(); setSelectedEmp(emp); }}><span aria-hidden="true">{emp.name.slice(0, 1)}</span>{emp.name}</button>
+                      <button className="person-name" onClick={() => setSelectedEmp(emp)}><span aria-hidden="true">{emp.name.slice(0, 1)}</span>{emp.name}</button>
                     </td>
                     <td className="py-3 px-4 text-slate-600 whitespace-nowrap">
                       {emp.designation || '—'}
@@ -203,11 +196,11 @@ export function AdminDashboardPage() {
 
       {/* Employee Detail Drawer */}
       {selectedEmp && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/40">
-          <div className="w-full max-w-xl bg-white h-full shadow-2xl border-l border-slate-200 flex flex-col">
+        <div className="employee-drawer-backdrop fixed inset-0 z-50 flex justify-end" onClick={() => setSelectedEmp(null)}>
+          <div className="employee-drawer w-full max-w-xl bg-white h-full border-l border-slate-200 flex flex-col" role="dialog" aria-modal="true" aria-labelledby="employee-drawer-title" onClick={(event) => event.stopPropagation()}>
             <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-start justify-between">
               <div>
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 id="employee-drawer-title" className="text-base font-semibold text-slate-900">
                   {selectedEmp.name}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -219,6 +212,7 @@ export function AdminDashboardPage() {
                 type="button"
                 onClick={() => setSelectedEmp(null)}
                 className="p-1 text-slate-400 hover:text-slate-700"
+                aria-label="Close employee details"
               >
                 <X className="w-5 h-5" />
               </button>

@@ -15,7 +15,7 @@ import { reportData } from '../../services/reportData';
 import { MetricCard } from '../../components/ui/MetricCard';
 import { calculateMinutesBetween, formatMinutesToDuration } from '../../utils/format';
 
-const STATUS_COLORS = ['#8296aa', '#288adb', '#d97567', '#fdbe46', '#164874'];
+const STATUS_COLORS = ['#9aa4a7', '#2180bd', '#ca7165', '#e8aa2f', '#43856d'];
 
 export function AdminReportsPage() {
   const [directory, setEmployees] = useState<Awaited<ReturnType<typeof reportData.employees>>>([]);
@@ -126,7 +126,7 @@ export function AdminReportsPage() {
           label="Logged Attendance"
           value={formatMinutesToDuration(totalMinutes)}
           icon={Clock}
-          accent="indigo"
+          accent="amber"
         />
       </div>
 
@@ -138,7 +138,7 @@ export function AdminReportsPage() {
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart layout="vertical" data={statusData} margin={{ left: 8, right: 20 }}>
-                <CartesianGrid horizontal={false} stroke="#dce8f3" />
+                <CartesianGrid horizontal={false} stroke="#e8e1d6" />
                 <XAxis type="number" allowDecimals={false} />
                 <YAxis type="category" dataKey="name" width={85} tick={{ fontSize: 12 }} />
                 <Tooltip />
@@ -157,13 +157,13 @@ export function AdminReportsPage() {
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={empProductivity}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e8e1d6" />
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="completed" name="Completed" fill="#164874" />
-                <Bar dataKey="active" name="Active" fill="#fdbe46" />
+                <Bar dataKey="completed" name="Completed" fill="#2180bd" />
+                <Bar dataKey="active" name="Active" fill="#e8aa2f" />
               </BarChart>
             </ResponsiveContainer>
           </div>
