@@ -13,6 +13,7 @@ import { EmployeeDashboardPage } from './pages/employee/EmployeeDashboardPage';
 import { EmployeeProfilePage } from './pages/employee/EmployeeProfilePage';
 import { MyTasksPage } from './pages/tasks/MyTasksPage';
 import { AttendancePage } from './pages/attendance/AttendancePage';
+import { ChatPage } from './pages/chat/ChatPage';
 
 function RootRedirect() {
   const { session, role, loading } = useAuth();
@@ -61,6 +62,7 @@ export function App() {
           <Route element={<ProtectedRoute allowedRoles={['admin', 'employee']} />}>
             <Route element={<AppLayout />}>
               <Route path="/attendance" element={<AttendancePage />} />
+              <Route path="/chat" element={<ChatPage />} />
             </Route>
           </Route>
 

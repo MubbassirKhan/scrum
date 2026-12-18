@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   CalendarDays,
   History,
+  MessagesSquare,
   ChevronRight,
   Users,
   CheckSquare,
@@ -29,6 +30,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/my-tasks': 'My Tasks',
   '/attendance': 'Attendance Management',
   '/profile': 'My Profile',
+  '/chat': 'Chat',
 };
 
 export function AppLayout() {
@@ -43,6 +45,7 @@ export function AppLayout() {
     { to: '/attendance', label: 'Attendance', icon: Clock },
     { to: '/admin/reports', label: 'Reports', icon: BarChart3 },
     { to: '/admin/activity', label: 'Activity log', icon: History },
+    { to: '/chat', label: 'Chat', icon: MessagesSquare },
     { to: '/admin/settings', label: 'Settings', icon: Settings },
   ];
 
@@ -51,6 +54,7 @@ export function AppLayout() {
     { to: '/my-tasks', label: 'My Tasks', icon: CheckSquare },
     { to: '/attendance', label: 'Attendance', icon: Clock },
     { to: '/profile', label: 'Profile', icon: UserCircle },
+    { to: '/chat', label: 'Chat', icon: MessagesSquare },
   ];
 
   const navItems = role === 'admin' ? adminNav : employeeNav;
