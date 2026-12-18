@@ -186,6 +186,23 @@
 .admin-dashboard .employee-overview-table td { padding-block:.72rem; }
 .admin-dashboard .person-name { color:#344858; font-weight:600; }
 .admin-dashboard .person-name:hover { color:#1975ad; }
+.daily-work-section { padding-top:.2rem; }
+.daily-work-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; }
+.daily-work-heading h2 { color:var(--ink); font-size:1.05rem; font-weight:650; }
+.daily-work-heading p { margin-top:.25rem; color:#738087; font-size:.75rem; }
+.daily-work-link { display:inline-flex; align-items:center; gap:.35rem; color:#1e6f9f; font-size:.78rem; font-weight:600; }
+.daily-work-link:hover { color:#155f96; }
+.daily-deadline-list { border-block:1px solid #e7e0d5; }
+.daily-deadline-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.75rem .25rem; }
+.daily-deadline-heading h3 { color:#405565; font-size:.82rem; font-weight:650; }
+.daily-deadline-heading span { color:#7a8589; font-size:.7rem; }
+.daily-deadline-row { display:grid; grid-template-columns:6.5rem minmax(0,1fr) auto auto; align-items:center; gap:.75rem; border-top:1px solid #eee8df; padding:.7rem .25rem; }
+.daily-deadline-row:hover { background:#fffefa; }
+.daily-deadline-date { color:#89671f; font-size:.72rem; font-weight:650; }
+.daily-deadline-task { display:grid; min-width:0; gap:.15rem; }
+.daily-deadline-task strong { overflow:hidden; color:#344858; font-size:.78rem; text-overflow:ellipsis; white-space:nowrap; }
+.daily-deadline-task span { color:#778187; font-size:.68rem; }
+.daily-deadline-empty { border-top:1px solid #eee8df; padding:1.1rem .25rem; color:#778187; font-size:.78rem; }
 .employee-drawer-backdrop { background:#0b1c2a66; backdrop-filter:blur(3px); }
 .employee-drawer { box-shadow:-16px 0 44px #122c431f; }
 .section-line { justify-content:space-between; border-bottom:1px solid #ccdceb; padding-bottom:.75rem; }
@@ -193,6 +210,10 @@
 .dashboard-hero h2 { font:normal clamp(1.6rem,3vw,2.6rem) Georgia,serif; }
 .dashboard-hero .text-slate-600,.dashboard-hero strong { color:#e5f2ff; }
 .metric-card { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:1.1rem; }
+.metric-card[data-accent="amber"] { border-top-color:var(--logo-gold); }
+.metric-card[data-accent="rose"] { border-top-color:#ca7165; }
+.metric-card[data-accent="emerald"] { border-top-color:#4b8c72; }
+.metric-card[data-accent="slate"] { border-top-color:#9aa4a7; }
 .metric-card .text-2xl { font-size:1.9rem; letter-spacing:-.055em; }
 .profile-layout { display:grid; gap:1.25rem; align-items:start; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); }
 .profile-layout > :not(form) { grid-column:1/-1; }
@@ -204,6 +225,7 @@
 @media(max-width:900px) { .overview-grid,.profile-layout { grid-template-columns:1fr; } }
 @media(max-width:767px) { .task-board-grid { grid-template-columns:repeat(5,minmax(15rem,1fr)); overflow-x:auto; padding-bottom:.65rem; scroll-snap-type:x proximity; } .task-board-grid > .board-lane { scroll-snap-align:start; } }
 @media(max-width:639px) { .breadcrumb > span,.breadcrumb > svg { display:none; } .attendance-body { gap:1.25rem; } .admin-dashboard .employee-overview-header { align-items:flex-start; flex-direction:column; gap:.3rem; } .admin-dashboard .employee-overview-header span { white-space:normal; } }
+@media(max-width:639px) { .daily-work-heading { align-items:flex-start; } .daily-deadline-row { grid-template-columns:minmax(0,1fr) auto; gap:.4rem .65rem; } .daily-deadline-date,.daily-deadline-task { grid-column:1/-1; } }
 .quick-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: .65rem; }
 .quick-fields > * { min-width: 0; grid-column: auto; }
 .quick-fields > :last-child { grid-column: span 2; }

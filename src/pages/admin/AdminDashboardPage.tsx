@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowUpRight, Clock, Kanban, UserCheck, X } from 'lucide-react';
+import { AlertTriangle, ArrowUpRight, CalendarDays, Clock, Kanban, ShieldAlert, UserCheck, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { employeesService } from '../../services/employees.service';
 import { tasksService } from '../../services/tasks.service';
@@ -7,6 +7,7 @@ import { attendanceService } from '../../services/attendance.service';
 import type { CheckinRecord, EmployeeRecord, TaskRecord } from '../../types/models';
 
 import { TaskPriorityBadge, TaskStatusBadge } from '../../components/ui/Badges';
+import { MetricCard } from '../../components/ui/MetricCard';
 import { useRealtime } from '../../hooks/useRealtime';
 import {
   calculateMinutesBetween,
@@ -65,6 +66,16 @@ export function AdminDashboardPage() {
     { label: 'Completed', color: '#164874' },
   ].map((item) => ({ ...item, count: tasks.filter((task) => task.status === item.label).length }));
   const overdueTasks = tasks.filter((t) => isTaskOverdue(t.due_date, t.status)).length;
+  const nextWeekDate = new Date(`${today}T12:00:00`);
+  nextWeekDate.setDate(nextWeekDate.getDate() + 7);
+  const nextWeek = `${nextWeekDate.getFullYear()}-${String(nextWeekDate.getMonth() + 1).padStart(2, '0')}-${String(nextWeekDate.getDate()).padStart(2, '0')}`;
+  const openTasks = tasks.filter((task) => task.status !== 'Completed');
+  const dueTodayTasks = openTasks.filter((task) => task.due_date === today);
+  const dueNextWeekTasks = openTasks
+    .filter((task) => task.due_date && task.due_date > today && task.due_date <= nextWeek)
+    .sort((left, right) => (left.due_date || '').localeCompare(right.due_date || ''));
+  const blockedTasks = tasks.filter((task) => task.status === 'Blocked').length;
+  const deadlineTasks = [...dueTodayTasks, ...dueNextWeekTasks].slice(0, 5);
 
   const selectedEmpTasks = selectedEmp
     ? tasks.filter((t) => t.e_id === selectedEmp.id)
@@ -106,6 +117,39 @@ export function AdminDashboardPage() {
           <p className="overdue"><Clock size={14} />{overdueTasks} overdue {overdueTasks === 1 ? 'task' : 'tasks'}</p>
         </section>
       </div>
+
+      <section className="daily-work-section space-y-4" aria-labelledby="daily-work-title">
+        <div className="daily-work-heading">
+          <div>
+            <h2 id="daily-work-title">Daily work</h2>
+            <p>Tasks that need attention today and over the next week.</p>
+          </div>
+          <Link to="/admin/tasks" className="daily-work-link">View all tasks <ArrowUpRight size={15} /></Link>
+        </div>
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <MetricCard label="Open due today" value={dueTodayTasks.length} icon={CalendarDays} accent="amber" />
+          <MetricCard label="Due in next 7 days" value={dueNextWeekTasks.length} icon={Clock} accent="blue" />
+          <MetricCard label="Overdue" value={overdueTasks} icon={AlertTriangle} accent="rose" />
+          <MetricCard label="Blocked" value={blockedTasks} icon={ShieldAlert} accent="rose" />
+        </div>
+        <div className="daily-deadline-list">
+          <div className="daily-deadline-heading">
+            <h3>Upcoming deadlines</h3>
+            <span>{deadlineTasks.length} shown</span>
+          </div>
+          {deadlineTasks.length ? deadlineTasks.map((task) => (
+            <div className="daily-deadline-row" key={task.id}>
+              <span className="daily-deadline-date">{task.due_date === today ? 'Today' : formatShortDate(task.due_date)}</span>
+              <div className="daily-deadline-task">
+                <strong>{task.task_name}</strong>
+                <span>{task.employee?.name || 'Unassigned'}</span>
+              </div>
+              <TaskPriorityBadge priority={task.priority} />
+              <TaskStatusBadge status={task.status} />
+            </div>
+          )) : <p className="daily-deadline-empty">No open deadlines in the next seven days.</p>}
+        </div>
+      </section>
 
       <div className="bg-white border border-slate-200 rounded-lg shadow-xs overflow-hidden">
         <div className="employee-overview-header">
