@@ -28,6 +28,11 @@ function RootRedirect() {
   return <Navigate to={role === 'admin' ? '/admin' : '/dashboard'} replace />;
 }
 
+function MyTasksRoute() {
+  const { role } = useAuth();
+  return role === 'admin' ? <Navigate to="/admin/tasks" replace /> : <MyTasksPage />;
+}
+
 export function App() {
   return (
     <AuthProvider>
@@ -45,7 +50,6 @@ export function App() {
               <Route path="/admin/reports" element={<AdminReportsPage />} />
               <Route path="/admin/activity" element={<AdminActivityPage />} />
               <Route path="/admin/settings" element={<AdminSettingsPage />} />
-              <Route path="/my-tasks" element={<Navigate to="/admin/tasks" replace />} />
             </Route>
           </Route>
 
@@ -53,7 +57,6 @@ export function App() {
           <Route element={<ProtectedRoute allowedRoles={['employee']} />}>
             <Route element={<AppLayout />}>
               <Route path="/dashboard" element={<EmployeeDashboardPage />} />
-              <Route path="/my-tasks" element={<MyTasksPage />} />
               <Route path="/profile" element={<EmployeeProfilePage />} />
             </Route>
           </Route>
@@ -63,6 +66,7 @@ export function App() {
             <Route element={<AppLayout />}>
               <Route path="/attendance" element={<AttendancePage />} />
               <Route path="/chat" element={<ChatPage />} />
+              <Route path="/my-tasks" element={<MyTasksRoute />} />
             </Route>
           </Route>
 
