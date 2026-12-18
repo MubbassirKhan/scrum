@@ -18,7 +18,7 @@ This document describes the architecture, database schema, security model, and c
 
 ---
 
-## 2. Database Architecture (`supabase/migrations/001_core_schema.sql`)
+## 2. Database Architecture (`supabase/schema.sql`)
 
 ### Core Four Tables
 Do **not** invent alternative user, attendance, or task tables or duplicate employee data across tables.
