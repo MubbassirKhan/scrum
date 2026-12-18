@@ -7,6 +7,7 @@ import { TaskKanbanBoard } from '../../components/tasks/TaskKanbanBoard';
 import { TaskModal } from '../../components/tasks/TaskModal';
 import { TaskPriorityBadge, TaskStatusBadge } from '../../components/ui/Badges';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { DropdownSelect } from '../../components/ui/DropdownSelect';
 import { formatShortDate } from '../../utils/format';
 import { useRealtime } from '../../hooks/useRealtime';
 
@@ -87,30 +88,17 @@ export function MyTasksPage() {
             />
           </div>
 
-          <select
-            value={priorityFilter}
-            onChange={(e) => setPriorityFilter(e.target.value)}
-            className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
-          >
-            <option value="ALL">All Priorities</option>
-            <option value="Low">Low</option>
-            <option value="Medium">Medium</option>
-            <option value="High">High</option>
-            <option value="Critical">Critical</option>
-          </select>
+          <DropdownSelect ariaLabel="Priority filter" value={priorityFilter} onChange={setPriorityFilter}
+            className="task-filter-select" options={[
+              { value: 'ALL', label: 'All Priorities' },
+              ...['Low', 'Medium', 'High', 'Critical'].map(priority => ({ value: priority, label: priority })),
+            ]} />
 
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
-          >
-            <option value="ALL">All Statuses</option>
-            <option value="To Do">To Do</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Blocked">Blocked</option>
-            <option value="In Review">In Review</option>
-            <option value="Completed">Completed</option>
-          </select>
+          <DropdownSelect ariaLabel="Status filter" value={statusFilter} onChange={setStatusFilter}
+            className="task-filter-select" options={[
+              { value: 'ALL', label: 'All Statuses' },
+              ...['To Do', 'In Progress', 'Blocked', 'In Review', 'Completed'].map(status => ({ value: status, label: status })),
+            ]} />
         </div>
 
         <div className="flex items-center gap-2 justify-end">

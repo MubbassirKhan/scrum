@@ -19,6 +19,7 @@ import type {
   TaskStatus,
 } from '../../types/models';
 import { MetricCard } from '../../components/ui/MetricCard';
+import { DropdownSelect } from '../../components/ui/DropdownSelect';
 import { TaskKanbanBoard } from '../../components/tasks/TaskKanbanBoard';
 import { TaskModal } from '../../components/tasks/TaskModal';
 import { useRealtime } from '../../hooks/useRealtime';
@@ -316,17 +317,9 @@ export function EmployeeDashboardPage() {
             placeholder="Description (optional)"
             className="md:col-span-1 px-3 py-2 text-xs border border-slate-300 rounded-md"
           />
-          <select
-            value={priority}
-            aria-label="Priority"
-            onChange={(e) => setPriority(e.target.value as TaskPriority)}
-            className="px-2.5 py-2 text-xs border border-slate-300 rounded-md bg-white"
-          >
-            <option value="Low">Low</option>
-            <option value="Medium">Medium</option>
-            <option value="High">High</option>
-            <option value="Critical">Critical</option>
-          </select>
+          <DropdownSelect ariaLabel="Priority" value={priority}
+            onChange={value => setPriority(value as TaskPriority)}
+            className="task-filter-select" options={['Low', 'Medium', 'High', 'Critical'].map(item => ({ value: item, label: item }))} />
           <input
             type="date"
             value={startDate}

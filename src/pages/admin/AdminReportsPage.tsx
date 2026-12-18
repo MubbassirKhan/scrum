@@ -13,6 +13,7 @@ import {
 import { CheckCircle2, Clock, ListTodo, Users } from 'lucide-react';
 import { reportData } from '../../services/reportData';
 import { MetricCard } from '../../components/ui/MetricCard';
+import { DropdownSelect } from '../../components/ui/DropdownSelect';
 import { calculateMinutesBetween, formatMinutesToDuration } from '../../utils/format';
 
 const STATUS_COLORS = ['#9aa4a7', '#2180bd', '#ca7165', '#e8aa2f', '#43856d'];
@@ -96,15 +97,12 @@ export function AdminReportsPage() {
       {error ? <div role="alert">{error} <button onClick={load}>Retry</button></div> : <>
       <section className="glass-panel p-5">
         <div className="report-filters">
-          <label>Employee<select value={employee} onChange={e => setEmployee(e.target.value)}>
-            <option value="">All employees</option>{directory.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
-          </select></label>
-          <label>Task status<select value={status} onChange={e => setStatus(e.target.value)}>
-            <option value="">All statuses</option>{['Pending','To Do','In Progress','Blocked','In Review','Completed'].map(s => <option key={s}>{s}</option>)}
-          </select></label>
-          <label>Priority<select value={priority} onChange={e => setPriority(e.target.value)}>
-            <option value="">All priorities</option>{['Low','Medium','High','Critical'].map(p => <option key={p}>{p}</option>)}
-          </select></label>
+          <label>Employee<DropdownSelect ariaLabel="Employee" value={employee} onChange={setEmployee} className="w-full"
+            options={[{ value: '', label: 'All employees' }, ...directory.map(person => ({ value: person.id, label: person.name }))]} /></label>
+          <label>Task status<DropdownSelect ariaLabel="Task status" value={status} onChange={setStatus} className="w-full"
+            options={[{ value: '', label: 'All statuses' }, ...['Pending', 'To Do', 'In Progress', 'Blocked', 'In Review', 'Completed'].map(item => ({ value: item, label: item }))]} /></label>
+          <label>Priority<DropdownSelect ariaLabel="Priority" value={priority} onChange={setPriority} className="w-full"
+            options={[{ value: '', label: 'All priorities' }, ...['Low', 'Medium', 'High', 'Critical'].map(item => ({ value: item, label: item }))]} /></label>
           <label>From<input type="date" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)} /></label>
           <label>Through<input type="date" value={to} min={from || undefined} onChange={e => setTo(e.target.value)} /></label>
           <button onClick={() => { setEmployee(''); setStatus(''); setPriority(''); setFrom(''); setTo(''); }}>Reset filters</button>

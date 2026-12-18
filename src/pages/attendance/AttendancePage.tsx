@@ -18,6 +18,7 @@ import type {
   EmployeeRecord,
 } from '../../types/models';
 import { MetricCard } from '../../components/ui/MetricCard';
+import { DropdownSelect } from '../../components/ui/DropdownSelect';
 import { useRealtime } from '../../hooks/useRealtime';
 import {
   calculateMinutesBetween,
@@ -250,18 +251,11 @@ export function AttendancePage() {
       <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           {isAdmin && (
-            <select
-              value={employeeFilter}
-              onChange={(e) => setEmployeeFilter(e.target.value)}
-              className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
-            >
-              <option value="ALL">All Employees</option>
-              {employees.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.name}
-                </option>
-              ))}
-            </select>
+            <DropdownSelect ariaLabel="Employee filter" value={employeeFilter} onChange={setEmployeeFilter}
+              className="task-filter-select" options={[
+                { value: 'ALL', label: 'All Employees' },
+                ...employees.map(employee => ({ value: employee.id, label: employee.name })),
+              ]} />
           )}
 
           <input

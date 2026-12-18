@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { reportData, type ReportEmployee } from '../../services/reportData';
 import { supabase } from '../../utils/supabase';
+import { DropdownSelect } from '../../components/ui/DropdownSelect';
 
 type Activity = {
   id: number; occurred_at: string; employee_name: string; event: string; detail: string;
@@ -55,12 +56,12 @@ export function AdminActivityPage() {
 
   return <section className="glass-panel p-5 space-y-4">
     <div className="report-filters">
-      <label>Employee<select value={employee} onChange={e => { setEmployee(e.target.value); setCursors([]); }}>
-        <option value="">All employees</option>{employees.map(emp => <option key={emp.id} value={emp.id}>{emp.name}</option>)}
-      </select></label>
-      <label>Activity<select value={event} onChange={e => { setEvent(e.target.value); setCursors([]); }}>
-        <option value="">All events</option>{events.map(name => <option key={name}>{name}</option>)}
-      </select></label>
+      <label>Employee<DropdownSelect ariaLabel="Employee" value={employee} className="w-full"
+        onChange={value => { setEmployee(value); setCursors([]); }}
+        options={[{ value: '', label: 'All employees' }, ...employees.map(emp => ({ value: emp.id, label: emp.name }))]} /></label>
+      <label>Activity<DropdownSelect ariaLabel="Activity" value={event} className="w-full"
+        onChange={value => { setEvent(value); setCursors([]); }}
+        options={[{ value: '', label: 'All events' }, ...events.map(name => ({ value: name, label: name }))]} /></label>
       <button onClick={() => { setCursors([]); setRefresh(n => n + 1); }}>Refresh</button>
     </div>
     {loading ? <p role="status">Loading activity…</p> : needsVerification && adminProfile ? (

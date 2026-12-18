@@ -12,6 +12,7 @@ import { tasksService } from '../../services/tasks.service';
 import { attendanceService } from '../../services/attendance.service';
 import type { CheckinRecord, EmployeeRecord, TaskRecord } from '../../types/models';
 import { TaskPriorityBadge, TaskStatusBadge } from '../../components/ui/Badges';
+import { DropdownSelect } from '../../components/ui/DropdownSelect';
 import { formatAttendanceRange, formatShortDate } from '../../utils/format';
 
 export function AdminEmployeesPage() {
@@ -166,18 +167,11 @@ export function AdminEmployeesPage() {
               className="w-full pl-9 pr-3 py-1.5 text-xs border border-slate-300 rounded-md"
             />
           </div>
-          <select
-            value={deptFilter}
-            onChange={(e) => setDeptFilter(e.target.value)}
-            className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
-          >
-            <option value="ALL">All Departments</option>
-            {departments.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
+          <DropdownSelect ariaLabel="Department filter" value={deptFilter} onChange={setDeptFilter}
+            className="task-filter-select" options={[
+              { value: 'ALL', label: 'All Departments' },
+              ...departments.map(department => ({ value: department, label: department })),
+            ]} />
         </div>
 
         <button

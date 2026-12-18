@@ -8,6 +8,7 @@ import type {
 } from '../../types/models';
 import { tasksService } from '../../services/tasks.service';
 import { getTodayISODate } from '../../utils/format';
+import { DropdownSelect } from '../ui/DropdownSelect';
 
 interface TaskModalProps {
   open: boolean;
@@ -170,19 +171,18 @@ export function TaskModal({
               <label className="block text-xs font-medium text-slate-700 mb-1">
                 Assign to Employee *
               </label>
-              <select
-                required
+              <DropdownSelect
+                ariaLabel="Assign to employee"
                 value={eId}
-                onChange={(e) => setEId(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
-              >
-                <option value="">Select employee</option>
-                {employees.map((emp) => (
-                  <option key={emp.id} value={emp.id}>
-                    {emp.name} ({emp.department || 'General'})
-                  </option>
-                ))}
-              </select>
+                onChange={setEId}
+                placeholder="Select employee"
+                required
+                className="w-full"
+                options={employees.map(emp => ({
+                  value: emp.id,
+                  label: `${emp.name} (${emp.department || 'General'})`,
+                }))}
+              />
             </div>
           )}
 
@@ -191,33 +191,25 @@ export function TaskModal({
               <label className="block text-xs font-medium text-slate-700 mb-1">
                 Priority
               </label>
-              <select
+              <DropdownSelect
+                ariaLabel="Priority"
                 value={priority}
-                onChange={(e) => setPriority(e.target.value as TaskPriority)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
-              >
-                {PRIORITIES.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
+                onChange={value => setPriority(value as TaskPriority)}
+                className="w-full"
+                options={PRIORITIES.map(priority => ({ value: priority, label: priority }))}
+              />
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">
                 Status
               </label>
-              <select
+              <DropdownSelect
+                ariaLabel="Status"
                 value={status}
-                onChange={(e) => setStatus(e.target.value as TaskStatus)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
-              >
-                {STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
+                onChange={value => setStatus(value as TaskStatus)}
+                className="w-full"
+                options={STATUSES.map(status => ({ value: status, label: status }))}
+              />
             </div>
           </div>
 
