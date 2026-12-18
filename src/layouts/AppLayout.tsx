@@ -40,21 +40,21 @@ export function AppLayout() {
 
   const adminNav = [
     { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/admin/employees', label: 'Employees', icon: Users },
-    { to: '/admin/tasks', label: 'All Tasks', icon: Kanban },
-    { to: '/attendance', label: 'Attendance', icon: Clock },
-    { to: '/admin/reports', label: 'Reports', icon: BarChart3 },
-    { to: '/admin/activity', label: 'Activity log', icon: History },
     { to: '/chat', label: 'Chat', icon: MessagesSquare },
+    { to: '/admin/employees', label: 'Employees', icon: Users },
+    { to: '/admin/tasks', label: 'Tasks', icon: Kanban },
+    { to: '/attendance', label: 'Attendance', icon: Clock },
+    { to: '/admin/activity', label: 'Activity log', icon: History },
+    { to: '/admin/reports', label: 'Reports', icon: BarChart3 },
     { to: '/admin/settings', label: 'Settings', icon: Settings },
   ];
 
   const employeeNav = [
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
+    { to: '/chat', label: 'Chat', icon: MessagesSquare },
     { to: '/my-tasks', label: 'My Tasks', icon: CheckSquare },
     { to: '/attendance', label: 'Attendance', icon: Clock },
     { to: '/profile', label: 'Profile', icon: UserCircle },
-    { to: '/chat', label: 'Chat', icon: MessagesSquare },
   ];
 
   const navItems = role === 'admin' ? adminNav : employeeNav;
@@ -143,6 +143,14 @@ export function AppLayout() {
             <LogOut className="h-4 w-4" />
             Logout
           </button>
+          <a
+            href="https://www.saikrishnaenterprises.in/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block border-t border-slate-200/70 pt-3 text-center text-[10px] text-slate-500 transition-colors hover:text-blue-700"
+          >
+            Designed &amp; developed by <span className="font-semibold text-blue-700">Sai Krishna Enterprises</span>
+          </a>
         </div>
       </aside>
 
@@ -176,6 +184,17 @@ export function AppLayout() {
             </div>
             <Outlet />
           </div>
+          <footer className="mx-auto mt-8 w-full max-w-[1480px] border-t border-slate-200/80 py-4 text-center text-xs text-slate-500">
+            Designed &amp; developed by{' '}
+            <a
+              href="https://www.saikrishnaenterprises.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-blue-700 transition-colors hover:text-blue-900"
+            >
+              Sai Krishna Enterprises
+            </a>
+          </footer>
         </main>
       </div>
     </div>

@@ -93,7 +93,7 @@ export function TaskKanbanBoard({
           {moveError}
         </div>
       )}
-      <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-3.5 items-start">
+      <div className="task-board-grid grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-3.5 items-start">
         {COLUMNS.map((colStatus) => {
           const colTasks = tasks.filter((t) => t.status === colStatus);
           const StatusIcon = STATUS_ICONS[colStatus];
@@ -108,9 +108,9 @@ export function TaskKanbanBoard({
               data-status={colStatus}
               className="board-lane flex flex-col gap-2"
             >
-              <div className="flex items-center justify-between px-1.5 py-1">
+              <div className="lane-header flex items-center justify-between px-1.5 py-1">
                 <span className="lane-title text-xs font-semibold text-slate-800">{colStatus}</span>
-                <span className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 tabular-nums">
+                <span className="lane-count px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 tabular-nums">
                   {colTasks.length}
                 </span>
               </div>
@@ -130,7 +130,7 @@ export function TaskKanbanBoard({
                     onDragStart={() => setDraggedId(task.id)}
                     onDragEnd={() => setDraggedId(null)}
                     aria-busy={savingTask?.id === task.id}
-                    className={`bg-white border border-slate-200 rounded-md p-3 shadow-xs hover:border-blue-400 transition-colors space-y-2 cursor-grab active:cursor-grabbing ${
+                    className={`task-card bg-white border border-slate-200 rounded-md p-3 shadow-xs hover:border-blue-400 transition-colors space-y-2 cursor-grab active:cursor-grabbing ${
                       draggedId === task.id ? 'opacity-50' : ''
                     }`}
                   >
